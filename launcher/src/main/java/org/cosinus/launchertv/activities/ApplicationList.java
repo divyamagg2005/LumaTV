@@ -120,6 +120,10 @@ public class ApplicationList extends Activity implements AdapterView.OnItemClick
 				R.layout.listview :
 				R.layout.gridview);
 
+		if (mViewType == VIEW_GRID) {
+			// LumaTV keeps list scrolling inside the native GridView.
+			getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LOW_PROFILE);
+		}
 		mListView = (AbsListView) findViewById(R.id.list);
 		mApplicationLoader = new LoadTask(this, intent.getBooleanExtra(EXCLUDE_FOLDERS, false), intent.getBooleanExtra(CREATE_FOLDER, false));
 		mApplicationLoader.execute();
@@ -149,6 +153,8 @@ public class ApplicationList extends Activity implements AdapterView.OnItemClick
 	}
 
 	private void showApplications(AppInfo[] apps) {
+		View loading = findViewById(R.id.loading_apps);
+		if (loading != null) loading.setVisibility(View.GONE);
 		getListView().setOnItemClickListener(this);
 		getListView().setAdapter(new ApplicationAdapter(this,
 				mViewType == VIEW_LIST ? R.layout.list_item : R.layout.grid_item, apps));

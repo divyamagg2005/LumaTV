@@ -1,0 +1,24 @@
+<resources>
+    <color name="night">#10182B</color>
+    <color name="surface">#AD202D49</color>
+    <color name="lift">#ED394E70</color>
+    <color name="press">#FF246273</color>
+    <color name="ice">#BFFFF6</color>
+    <dimen name="safe_y">40dp</dimen>
+    <dimen name="tile_radius">18dp</dimen>
+    <dimen name="ring">3dp</dimen>
+    <dimen name="tile_label">19sp</dimen>
+    <dimen name="dock_height">152dp</dimen>
+    <dimen name="gap">16dp</dimen>
+    <integer name="focus_ms">135</integer>
+    <integer name="focus_percent">105</integer>
+    <string name="twilight">Luma twilight wallpaper</string>
+    <string name="twilight_hint">Turn off to show the system wallpaper. A selected home image takes priority.</string>
+    <string name="reduce_motion">Reduce motion</string>
+    <string name="favorites">Favorites</string>
+    <string name="move_left">Move left</string>
+    <string name="move_right">Move right</string>
+    <string name="change_tile">Change favorite</string>
+    <string name="edit_hint">Hold OK to edit</string>
+    <string name="loading_apps">Loading applications…</string>
+</resources>

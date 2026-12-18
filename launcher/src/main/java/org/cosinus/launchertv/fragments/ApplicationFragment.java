@@ -108,6 +108,32 @@ public class ApplicationFragment extends Fragment implements View.OnClickListene
 	private float mTransparency;
 	private LinearLayout mBatteryLayout;
 	private LinearLayout mContainer;
+	private boolean returnToLibraryButton;
+
+	// A selected external app can cover Launcher before its window regains focus.
+	public void restoreLibraryFocus() {
+		if (returnToLibraryButton && mGridView != null) {
+			returnToLibraryButton = false;
+			mGridView.requestFocus();
+		}
+	}
+
+	private void bindMotion(View view) {
+		view.setOnFocusChangeListener(new View.OnFocusChangeListener() {
+			@Override public void onFocusChange(View tile, boolean focused) {
+				boolean reduce = android.preference.PreferenceManager.getDefaultSharedPreferences(tile.getContext())
+						.getBoolean("reduce_motion", false);
+				float scale = focused && !reduce ? tile.getResources().getInteger(R.integer.focus_percent)/100f : 1f;
+				tile.animate().cancel();
+				if (reduce) {
+					tile.setScaleX(1f);
+					tile.setScaleY(1f);
+				} else {
+					tile.animate().scaleX(scale).scaleY(scale).setDuration(tile.getResources().getInteger(R.integer.focus_ms));
+				}
+			}
+		});
+	}
 	private ApplicationView[][] mApplications = null;
 	private View mSettings;
 	private View mGridView;
@@ -159,6 +185,8 @@ public class ApplicationFragment extends Fragment implements View.OnClickListene
 		mDateFormat = android.text.format.DateFormat.getLongDateFormat(getActivity());
 
 		mSettings.setOnClickListener(this);
+		bindMotion(mSettings);
+		bindMotion(mGridView);
 		mGridView.setOnClickListener(this);
 
 		createApplications();
@@ -182,8 +210,10 @@ public class ApplicationFragment extends Fragment implements View.OnClickListene
 	@Override
 	public void onViewStateRestored(Bundle state) {
 		super.onViewStateRestored(state);
-		if (state == null)
+		if (state == null) {
+			mApplications[0][0].requestFocus();
 			return;
+		}
 		int position = state.getInt(STATE_APPLICATION, -1);
 		if (position >= 0 && position < mGridX * mGridY) {
 			mApplications[position / mGridX][position % mGridX].requestFocus();
@@ -213,6 +243,10 @@ public class ApplicationFragment extends Fragment implements View.OnClickListene
 		int marginX = Utils.getPixelFromDp(getContext(), mMarginX);
 		int marginY = Utils.getPixelFromDp(getContext(), mMarginY);
 
+		LinearLayout.LayoutParams dock = (LinearLayout.LayoutParams) mContainer.getLayoutParams();
+		dock.height = mGridY == 1 ? getResources().getDimensionPixelSize(R.dimen.dock_height) : 0;
+		dock.weight = mGridY == 1 ? 0 : 8;
+		mContainer.setLayoutParams(dock);
 		mApplications = new ApplicationView[mGridY][mGridX];
 
 		int position = 0;
@@ -220,6 +254,7 @@ public class ApplicationFragment extends Fragment implements View.OnClickListene
 			LinearLayout ll = new LinearLayout(getContext());
 			ll.setOrientation(LinearLayout.HORIZONTAL);
 			ll.setGravity(Gravity.TOP);
+			ll.setClipChildren(false);
 			ll.setFocusable(false);
 			ll.setLayoutParams(new LinearLayout.LayoutParams(
 					LinearLayout.LayoutParams.MATCH_PARENT, 0, 1
@@ -228,6 +263,7 @@ public class ApplicationFragment extends Fragment implements View.OnClickListene
 			for (int x = 0; x < mGridX; x++) {
 				ApplicationView av = new ApplicationView(getContext());
 				av.setOnClickListener(this);
+				bindMotion(av);
 				av.setOnLongClickListener(this);
 				av.setOnMenuOnClickListener(new View.OnClickListener() {
 					@Override
@@ -339,7 +375,7 @@ public class ApplicationFragment extends Fragment implements View.OnClickListene
 			position = Math.min(position, mGridX * mGridY - 1);
 			mApplications[position / mGridX][position % mGridX].requestFocus();
 		} else if (focused != null) {
-			if (focused.isShown())
+			if (focused.getVisibility() == View.VISIBLE)
 				focused.requestFocus();
 			else
 				mSettings.requestFocus();
@@ -433,6 +469,8 @@ public class ApplicationFragment extends Fragment implements View.OnClickListene
 	public void onResume() {
 		super.onResume();
 		updatePreferences();
+		getView().findViewById(R.id.edit_hint).setVisibility(mSetup.iconsLocked() ? View.INVISIBLE : View.VISIBLE);
+
 		if (mSetup.showIp() || mSetup.showNetwork())
 			mNetwork.start();
 		else
@@ -488,7 +526,7 @@ public class ApplicationFragment extends Fragment implements View.OnClickListene
 			mClock.setText(time);
 		if (!TextUtils.equals(mDate.getText(), day))
 			mDate.setText(day);
-		mHandler.postDelayed(mTimerTick, 1000);
+		mHandler.postDelayed(mTimerTick, 60000 - System.currentTimeMillis() % 60000);
 	}
 
 	@Override
@@ -498,7 +536,7 @@ public class ApplicationFragment extends Fragment implements View.OnClickListene
 			if (mSetup.iconsLocked()) {
 				Toast.makeText(getActivity(), R.string.home_locked, Toast.LENGTH_SHORT).show();
 			} else {
-				openApplicationList(ApplicationList.VIEW_LIST, appView.getPosition(), appView.hasApp(), REQUEST_CODE_APPLICATION_LIST);
+				editFavorite(appView);
 			}
 			return (true);
 		}
@@ -521,6 +559,31 @@ public class ApplicationFragment extends Fragment implements View.OnClickListene
 			startActivity(new Intent(getContext(), Preferences.class));
 		}
 
+	}
+
+	private void editFavorite(final ApplicationView tile) {
+		final int from = tile.getPosition();
+		if (!tile.hasApp()) {
+			openApplication(tile);
+			return;
+		}
+		new android.app.AlertDialog.Builder(getActivity()).setTitle(tile.getName())
+				.setItems(new String[]{getString(R.string.change_tile), getString(R.string.move_left),
+						getString(R.string.move_right)}, new android.content.DialogInterface.OnClickListener() {
+					@Override public void onClick(android.content.DialogInterface dialog, int which) {
+						if (which == 0) {
+							openApplicationList(ApplicationList.VIEW_LIST, from, true, REQUEST_CODE_APPLICATION_LIST);
+							return;
+						}
+						int count = mGridX*mGridY;
+						int to = (from + (which == 1 ? -1 : 1) + count) % count;
+						SharedPreferences prefs = getActivity().getSharedPreferences(Setup.APPLICATIONS_NAME, Context.MODE_PRIVATE);
+						String a = tile.getPreferenceKey(), b = ApplicationView.getPreferenceKey(to);
+						prefs.edit().putString(a, prefs.getString(b, null)).putString(b, prefs.getString(a, null)).apply();
+						updateApplications();
+						mApplications[to/mGridX][to%mGridX].requestFocus();
+					}
+				}).show();
 	}
 
 	private void openApplication(ApplicationView v) {
@@ -582,7 +645,7 @@ public class ApplicationFragment extends Fragment implements View.OnClickListene
 		intent.putExtra(ApplicationList.CREATE_FOLDER, requestCode == REQUEST_CODE_APPLICATION_LIST);
 		startActivityForResult(intent, requestCode);
 	}
-	
+
 
 	@Override
 	public void onActivityResult(int requestCode, int resultCode, Intent intent) {
@@ -597,6 +660,7 @@ public class ApplicationFragment extends Fragment implements View.OnClickListene
 			case REQUEST_CODE_WALLPAPER:
 				break;
 			case REQUEST_CODE_APPLICATION_START:
+				returnToLibraryButton = true;
 				if (intent != null)
 					openApplication(intent.getExtras().getString(ApplicationList.APP_ID));
 				break;

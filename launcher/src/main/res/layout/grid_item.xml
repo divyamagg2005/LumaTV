@@ -21,13 +21,13 @@
 			  android:layout_height="wrap_content"
 			  android:gravity="center_horizontal"
 			  android:orientation="vertical"
-			  android:padding="5dp"
+			  android:background="@drawable/application_selector" android:padding="12dp"
 			  tools:ignore="UseCompoundDrawables">
 
 	<ImageView
 		android:id="@+id/application_icon"
-		android:layout_width="96dp"
-		android:layout_height="96dp"
+		android:layout_width="68dp"
+		android:layout_height="68dp"
 		android:src="@mipmap/ic_launcher"
 		tools:ignore="ContentDescription"/>
 
@@ -38,7 +38,7 @@
 		android:layout_marginTop="10dp"
 		android:gravity="center_horizontal"
 		android:maxLines="1"
-		android:text="@string/test_application"
+		android:textSize="@dimen/tile_label" android:textColor="#FFFFFF" android:ellipsize="end"
 		android:textAppearance="?android:attr/textAppearanceSmall"/>
 
 </LinearLayout>

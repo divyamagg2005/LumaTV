@@ -17,6 +17,8 @@
 
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
 	<PreferenceCategory android:title="@string/app_name">
+        <CheckBoxPreference android:key="reduce_motion" android:title="@string/reduce_motion" android:defaultValue="false"/>
+        <CheckBoxPreference android:key="twilight" android:title="@string/twilight" android:summary="@string/twilight_hint" android:defaultValue="true"/>
 		<CheckBoxPreference
 			android:defaultValue="false"
 			android:key="preference_screen_always_on"
@@ -33,8 +35,7 @@
 			android:summary="@string/summary_show_battery_information"
 			android:title="@string/title_show_battery_information"/>
 		<CheckBoxPreference
-			android:defaultValue="false"
-			android:key="preference_show_network"
+			android:defaultValue="true" android:key="preference_show_network"
 			android:summary="@string/summary_show_network"
 			android:title="@string/title_show_network"/>
 		<CheckBoxPreference
@@ -57,14 +58,14 @@
 		android:key="category_grid"
 		android:title="@string/app_grid">
 		<ListPreference
-			android:defaultValue="3"
+			android:defaultValue="6"
 			android:entries="@array/grid_x"
 			android:entryValues="@array/grid_x"
 			android:key="preference_grid_x"
 			android:summary="@string/summary_grid_x"
 			android:title="@string/title_grid_x"/>
 		<ListPreference
-			android:defaultValue="2"
+			android:defaultValue="1"
 			android:entries="@array/grid_y"
 			android:entryValues="@array/grid_y"
 			android:key="preference_grid_y"

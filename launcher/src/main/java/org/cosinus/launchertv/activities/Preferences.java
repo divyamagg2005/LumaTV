@@ -92,6 +92,10 @@ public class Preferences extends PreferenceActivity {
 	private void initialize() {
 		mAuthorized = true;
 		Setup setup = new Setup(this);
+		// LumaTV keeps existing system wallpaper choices when settings initialize.
+		android.content.SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(this);
+		if (!prefs.contains("twilight"))
+			prefs.edit().putBoolean("twilight", setup.twilight()).apply();
 		addPreferencesFromResource(R.xml.preferences);
 
 		findPreference("preference_protection").setOnPreferenceClickListener(new Preference.OnPreferenceClickListener() {
@@ -125,6 +129,7 @@ public class Preferences extends PreferenceActivity {
 			public boolean onPreferenceClick(Preference preference) {
 				try {
 					startActivity(new Intent(Intent.ACTION_SET_WALLPAPER));
+					((android.preference.CheckBoxPreference) findPreference("twilight")).setChecked(false);
 				} catch (ActivityNotFoundException e) {
 					Toast.makeText(Preferences.this, R.string.wallpaper_unavailable, Toast.LENGTH_LONG).show();
 				} catch (SecurityException e) {

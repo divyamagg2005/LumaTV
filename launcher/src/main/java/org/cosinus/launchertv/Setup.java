@@ -22,7 +22,7 @@ import android.content.SharedPreferences;
 import android.preference.PreferenceManager;
 import android.text.TextUtils;
 
-import java.io.File;
+
 
 import org.cosinus.launchertv.views.ApplicationView;
 
@@ -35,8 +35,8 @@ import static org.cosinus.launchertv.activities.Preferences.PREFERENCE_TRANSPARE
 public class Setup {
 	public static final String APPLICATIONS_NAME = "applications";
 	private static final String DEFAULTS_INITIALIZED = "defaults_initialized";
-	private static final int DEFAULT_GRID_X = 3;
-	private static final int DEFAULT_GRID_Y = 2;
+	private static final int DEFAULT_GRID_X = 6;
+	private static final int DEFAULT_GRID_Y = 1;
 	private static final int DEFAULT_MARGIN_X = 5;
 	private static final int DEFAULT_MARGIN_Y = 5;
 
@@ -48,23 +48,38 @@ public class Setup {
 	}
 
 	public void initializeApplications() {
-		// Un ancien accueil vidé volontairement possède encore son fichier de préférences.
-		File file = new File(mContext.getApplicationInfo().dataDir, "shared_prefs/" + APPLICATIONS_NAME + ".xml");
-		boolean configured = file.exists();
-		SharedPreferences preferences = mContext.getSharedPreferences(APPLICATIONS_NAME, Context.MODE_PRIVATE);
-		if (preferences.getBoolean(DEFAULTS_INITIALIZED, false))
-			return;
-		SharedPreferences.Editor editor = preferences.edit();
-		if (!configured && preferences.getAll().isEmpty() && getPreferences().getAll().isEmpty()) {
-			String[] applications = mContext.getResources().getStringArray(R.array.default_applications);
-			int count = Math.min(applications.length, Math.max(2, getGridX()) * Math.max(1, getGridY()));
-			for (int position = 0; position < count; position++) {
-				String packageName = applications[position].trim();
-				if (!TextUtils.isEmpty(packageName))
-					editor.putString(ApplicationView.getPreferenceKey(position), packageName);
+		// LumaTV migrates only a pristine profile, including Phase 02's empty marker.
+		SharedPreferences slots = mContext.getSharedPreferences(APPLICATIONS_NAME, Context.MODE_PRIVATE);
+		if (slots.getBoolean("dock_initialized", false)) return;
+		SharedPreferences.Editor editor = slots.edit();
+		int marker = slots.contains(DEFAULTS_INITIALIZED) ? 1 : 0;
+		if (slots.getAll().size() == marker && getPreferences().getAll().isEmpty()) {
+			android.content.pm.PackageManager pm = mContext.getPackageManager();
+			java.util.Set<String> candidates = new java.util.LinkedHashSet<>();
+			java.util.Collections.addAll(candidates, "com.google.android.youtube.tv",
+					"com.google.android.youtube.googletv", "com.netflix.mediaclient",
+					"com.amazon.avod.thirdpartyclient", "in.startv.hotstar", "com.gaana", "com.cvte.tv.media");
+			for (String category : new String[]{AppCatalog.LEANBACK,
+					android.content.Intent.CATEGORY_LAUNCHER}) {
+				android.content.Intent query = new android.content.Intent(android.content.Intent.ACTION_MAIN);
+				for (android.content.pm.ResolveInfo item : pm.queryIntentActivities(query.addCategory(category), 0))
+					candidates.add(item.activityInfo.packageName);
+			}
+			int index = 0;
+			Protection protection = new Protection(mContext);
+			for (String id : candidates) {
+				if (id.equals(mContext.getPackageName()) || protection.isHidden(id)
+						|| (pm.getLaunchIntentForPackage(id) == null && (android.os.Build.VERSION.SDK_INT < 21
+								|| pm.getLeanbackLaunchIntentForPackage(id) == null))) continue;
+				editor.putString(ApplicationView.getPreferenceKey(index++), id);
+				if (index == getGridX()*getGridY()) break;
 			}
 		}
-		editor.putBoolean(DEFAULTS_INITIALIZED, true).commit();
+		editor.putBoolean(DEFAULTS_INITIALIZED, true).putBoolean("dock_initialized", true).apply();
+	}
+
+	public boolean twilight() {
+		return getPreferences().getBoolean("twilight", !getPreferences().contains(Preferences.PREFERENCE_SHOW_WALLPAPER));
 	}
 
 	private SharedPreferences getPreferences() {
@@ -107,7 +122,7 @@ public class Setup {
 
 	public boolean showNetwork() {
 		try {
-			return (getPreferences().getBoolean(Preferences.PREFERENCE_SHOW_NETWORK, false));
+			return (getPreferences().getBoolean(Preferences.PREFERENCE_SHOW_NETWORK, true));
 		} catch (Exception e) {
 			e.printStackTrace();
 		}

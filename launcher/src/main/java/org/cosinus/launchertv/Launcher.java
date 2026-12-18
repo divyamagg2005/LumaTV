@@ -33,6 +33,11 @@ public class Launcher extends FragmentActivity {
 	@Override
 	public void onWindowFocusChanged(boolean focused) {
 		super.onWindowFocusChanged(focused);
+		if (focused) {
+			ApplicationFragment home = (ApplicationFragment) getSupportFragmentManager()
+					.findFragmentByTag(ApplicationFragment.TAG);
+			if (home != null) home.restoreLibraryFocus();
+		}
 		if (focused && started != 0) {
 			if ((getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0)
 				DeviceDiagnostics.report(this, started);
@@ -76,8 +81,10 @@ public class Launcher extends FragmentActivity {
 	private void setWallpaper() {
 		Setup setup = new Setup(this);
 		boolean visible = setup.showWallpaper();
+		boolean twilight = visible && !setup.useHomeImage() && setup.twilight();
+		findViewById(R.id.twilight).setVisibility(twilight ? View.VISIBLE : View.GONE);
 		mHomeImage.show(visible && setup.useHomeImage(), setup.fitHomeImage());
-		getWindow().setFlags(visible ? WindowManager.LayoutParams.FLAG_SHOW_WALLPAPER : 0,
+		getWindow().setFlags(visible && !twilight ? WindowManager.LayoutParams.FLAG_SHOW_WALLPAPER : 0,
 				WindowManager.LayoutParams.FLAG_SHOW_WALLPAPER);
 		getWindow().setBackgroundDrawableResource(visible ? android.R.color.transparent : android.R.color.black);
 	}

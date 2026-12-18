@@ -19,7 +19,8 @@
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
 	<!-- pressed -->
 	<item android:drawable="@drawable/application_pressed" android:state_pressed="true"/>
-	<!-- focused -->
+	<!-- LumaTV grid selection -->
+	<item android:drawable="@drawable/application_focused" android:state_selected="true"/>
 	<item android:drawable="@drawable/application_focused" android:state_focused="true"/>
 	<!-- hovered -->
 	<item android:drawable="@drawable/application_focused" android:state_hovered="true"/>

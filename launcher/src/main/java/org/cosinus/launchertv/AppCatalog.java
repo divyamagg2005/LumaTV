@@ -33,6 +33,8 @@ import java.util.HashSet;
 
 // LumaTV separates package resolution from display utilities.
 public final class AppCatalog {
+	// Intent categories are strings. Querying this on KitKat also finds backported TV apps.
+	static final String LEANBACK = "android.intent.category.LEANBACK_LAUNCHER";
 	public static List<AppInfo> loadApplications(Context context) {
 		return (loadApplications(context, false));
 	}
@@ -55,7 +57,7 @@ public final class AppCatalog {
 		intentActivities.addAll(packageManager.queryIntentActivities(mainIntent, 0));
 
 		mainIntent = new Intent(Intent.ACTION_MAIN, null);
-		mainIntent.addCategory(Intent.CATEGORY_LEANBACK_LAUNCHER);
+		mainIntent.addCategory(LEANBACK);
 		intentActivities.addAll(packageManager.queryIntentActivities(mainIntent, 0));
 
 		intentActivities.addAll(fallbackHomes);

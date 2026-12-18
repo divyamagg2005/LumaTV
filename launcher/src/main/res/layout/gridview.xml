@@ -20,19 +20,21 @@
 			  android:layout_width="match_parent"
 			  android:layout_height="match_parent"
 			  android:orientation="vertical"
-			  android:padding="@dimen/activity_horizontal_margin">
+			  android:background="@color/night" android:paddingLeft="@dimen/activity_horizontal_margin" android:paddingRight="@dimen/activity_horizontal_margin" android:paddingTop="@dimen/safe_y" android:paddingBottom="@dimen/safe_y">
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/applications" android:textSize="34sp" android:textColor="#FFFFFF" android:layout_marginBottom="@dimen/gap"/>
 
-	<GridView
+	<TextView android:id="@+id/loading_apps" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/loading_apps" android:textColor="@color/ice" android:textSize="@dimen/tile_label"/>
+    <GridView
 		android:id="@+id/list"
 		android:layout_width="match_parent"
 		android:layout_height="0dp"
 		android:layout_weight="1"
-		android:columnWidth="96dp"
+		android:columnWidth="168dp" android:listSelector="@android:color/transparent" android:scrollbars="none"
 		android:gravity="center"
-		android:horizontalSpacing="10dp"
+		android:horizontalSpacing="@dimen/gap"
 		android:numColumns="auto_fit"
 		android:stretchMode="columnWidth"
-		android:verticalSpacing="10dp"/>
+		android:verticalSpacing="@dimen/gap"/>
 
 	<LinearLayout
 		android:id="@+id/bottom_panel"

@@ -16,17 +16,10 @@
   ~ limitations under the License.
   -->
 
+<!-- LumaTV tile -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
-	<stroke
-		android:width="3dp"
-		android:color="#FFFFFFFF"/>
-	<solid
-		android:color="#D03A4657"/>
-	<padding
-		android:bottom="7dp"
-		android:left="7dp"
-		android:right="7dp"
-		android:top="7dp"/>
-	<corners
-		android:radius="12dp"/>
+    <solid android:color="@color/lift"/>
+    <stroke android:width="@dimen/ring" android:color="@color/ice"/>
+    <padding android:left="8dp" android:right="8dp" android:top="8dp" android:bottom="8dp"/>
+    <corners android:radius="@dimen/tile_radius"/>
 </shape>
