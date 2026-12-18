@@ -22,7 +22,7 @@ import android.support.annotation.NonNull;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
-import android.widget.ImageView;
+
 import android.widget.TextView;
 
 import org.cosinus.launchertv.AppInfo;
@@ -30,9 +30,15 @@ import org.cosinus.launchertv.R;
 
 public class ApplicationAdapter extends ArrayAdapter<AppInfo> {
 	private final int mResource;
+	private final boolean search;
 
 	public ApplicationAdapter(Context context, int resId, AppInfo[] items) {
+		this(context,resId,items,false);
+	}
+
+	public ApplicationAdapter(Context context, int resId, AppInfo[] items, boolean search) {
 		super(context, R.layout.list_item, items);
+		this.search=search;
 		mResource = resId;
 	}
 
@@ -46,15 +52,16 @@ public class ApplicationAdapter extends ArrayAdapter<AppInfo> {
 		} else {
 			view = convertView;
 		}
-		ImageView packageImage = (ImageView) view.findViewById(R.id.application_icon);
+		if (search) view.setBackgroundResource(parent.hasFocus()
+				? R.drawable.application_selector : R.drawable.application_normal);
+		CatalogIcon packageImage = (CatalogIcon) view.findViewById(R.id.application_icon);
 		TextView packageName = (TextView) view.findViewById(R.id.application_name);
 		AppInfo appInfo = getItem(position);
 
 		if (appInfo != null) {
 			view.setTag(appInfo);
 			packageName.setText(appInfo.getName());
-			if (appInfo.getIcon() != null)
-				packageImage.setImageDrawable(appInfo.getIcon());
+			packageImage.bind(appInfo);
 		}
 		return (view);
 	}

@@ -25,6 +25,7 @@ import android.content.Intent;
 import android.os.AsyncTask;
 import android.os.Bundle;
 import android.view.View;
+import android.view.KeyEvent;
 import android.widget.AbsListView;
 import android.widget.AdapterView;
 import android.widget.EditText;
@@ -63,6 +64,15 @@ public class ApplicationList extends Activity implements AdapterView.OnItemClick
 	private android.widget.TextView title;
 	private android.widget.TextView empty;
 
+	private View typingKey;
+	@Override public void onWindowFocusChanged(boolean focused) {
+		super.onWindowFocusChanged(focused);
+		if (focused && typingKey!=null) {
+			typingKey.requestFocus();
+			updateSelection(false);
+		}
+	}
+
 	private void keyboard() {
 		android.widget.LinearLayout board = (android.widget.LinearLayout)findViewById(R.id.keyboard);
 		board.setVisibility(View.VISIBLE);
@@ -74,6 +84,20 @@ public class ApplicationList extends Activity implements AdapterView.OnItemClick
 				android.widget.TextView button = new android.widget.TextView(this);
 				button.setBackgroundResource(R.drawable.application_selector);
 				button.setFocusable(true);
+				if (row.startsWith("1")) button.setOnKeyListener((v, code, event) -> {
+					if (code != KeyEvent.KEYCODE_DPAD_DOWN || event.getAction()!=KeyEvent.ACTION_DOWN
+							|| mListView.getCount()==0) return false;
+					mListView.setFocusable(true);
+					mListView.requestFocus();
+					mListView.setSelection(0);
+					return true;
+				});
+				button.setOnFocusChangeListener((keyView, focused) -> {
+					if (focused) {
+						typingKey=keyView;
+						updateSelection(false);
+					}
+				});
 				button.setGravity(android.view.Gravity.CENTER);
 				button.setTextColor(android.graphics.Color.WHITE);
 				button.setTextSize(20);
@@ -93,8 +117,8 @@ public class ApplicationList extends Activity implements AdapterView.OnItemClick
 			}
 		}
 		final View first = ((android.view.ViewGroup)board.getChildAt(0)).getChildAt(0);
+		typingKey=first;
 		first.requestFocus();
-		first.post(() -> first.requestFocus());
 	}
 
 	private void display() {
@@ -110,11 +134,11 @@ public class ApplicationList extends Activity implements AdapterView.OnItemClick
 		}
 		empty.setText(mode==R.id.recent ? R.string.no_history : R.string.no_results);
 		empty.setVisibility(rows.isEmpty() ? View.VISIBLE : View.GONE);
-		final View key = findViewById(R.id.keyboard).findFocus();
-		mListView.setAdapter(new ApplicationAdapter(this,R.layout.grid_item,rows.toArray(new AppInfo[0])));
+		final View key = typingKey;
+		mListView.setAdapter(new ApplicationAdapter(this,R.layout.grid_item,rows.toArray(new AppInfo[0]),key!=null));
 		if (key!=null) {
+			mListView.setFocusable(false);
 			key.requestFocus();
-			key.post(() -> key.requestFocus());
 		}
 	}
 	private AlertDialog mFolderDialog;
@@ -184,14 +208,26 @@ public class ApplicationList extends Activity implements AdapterView.OnItemClick
 			// LumaTV keeps list scrolling inside the native GridView.
 			getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LOW_PROFILE);
 		}
+		if (mViewType==VIEW_GRID) getWindow().setBackgroundDrawable(null);
 		mListView = (AbsListView) findViewById(R.id.list);
 		mode = intent.getIntExtra("mode",0);
 		title = (android.widget.TextView)findViewById(R.id.library_title);
 		empty = (android.widget.TextView)findViewById(R.id.loading_apps);
 		if (mode==R.id.search) keyboard();
 		if (mode==R.id.recent) title.setText(R.string.history_title);
-		mApplicationLoader = new LoadTask(this, intent.getBooleanExtra(EXCLUDE_FOLDERS, false), intent.getBooleanExtra(CREATE_FOLDER, false));
-		mApplicationLoader.execute();
+		if (mode==R.id.search) {
+			title.setText(R.string.search);
+			mListView.setFocusable(false);
+			mListView.setOnKeyListener((v, code, event) -> {
+				if (code!=KeyEvent.KEYCODE_DPAD_UP || event.getAction()!=KeyEvent.ACTION_DOWN
+						|| mListView.getSelectedItemPosition()>=((android.widget.GridView)v).getNumColumns())
+					return false;
+				typingKey.requestFocus();
+				v.setFocusable(false);
+				return true;
+			});
+			mListView.setOnFocusChangeListener((list,focused) -> updateSelection(focused));
+		}
 
 		View v;
 		if ((args != null) && (args.containsKey(SHOW_DELETE))) {
@@ -204,6 +240,38 @@ public class ApplicationList extends Activity implements AdapterView.OnItemClick
 			v.setOnClickListener(this);
 		if ((v = findViewById(R.id.cancel)) != null)
 			v.setOnClickListener(this);
+	}
+
+	private void updateSelection(boolean focused) {
+		for (int i=0; i<mListView.getChildCount(); i++) {
+			View child=mListView.getChildAt(i);
+			child.setBackgroundResource(focused ? R.drawable.application_selector : R.drawable.application_normal);
+			child.setSelected(focused && i+mListView.getFirstVisiblePosition()==mListView.getSelectedItemPosition());
+		}
+	}
+
+	private final Runnable refreshCatalog=this::reload;
+	private void reload() {
+		if (mApplicationLoader!=null) mApplicationLoader.cancel(true);
+		Intent intent=getIntent();
+		mApplicationLoader=new LoadTask(this,intent.getBooleanExtra(EXCLUDE_FOLDERS,false),
+				intent.getBooleanExtra(CREATE_FOLDER,false));
+		mApplicationLoader.execute();
+	}
+
+	@Override protected void onStart() {
+		super.onStart();
+		((org.cosinus.launchertv.CatalogStore)getApplication()).observe(refreshCatalog);
+		reload();
+	}
+
+	@Override protected void onStop() {
+		((org.cosinus.launchertv.CatalogStore)getApplication()).observe(null);
+		if (mApplicationLoader!=null) mApplicationLoader.cancel(true);
+		mApplicationLoader=null;
+		mListView.setAdapter(null);
+		catalog=null;
+		super.onStop();
 	}
 
 	@Override

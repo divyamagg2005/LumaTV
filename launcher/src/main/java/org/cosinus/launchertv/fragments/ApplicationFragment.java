@@ -110,6 +110,8 @@ public class ApplicationFragment extends Fragment implements View.OnClickListene
 	private float mTransparency;
 	private LinearLayout mBatteryLayout;
 	private LinearLayout mContainer;
+	private android.app.AlertDialog menu;
+	private final android.view.animation.DecelerateInterpolator easing = new android.view.animation.DecelerateInterpolator();
 	private boolean returnToLibraryButton;
 	private int origin = R.id.application_grid;
 
@@ -138,7 +140,7 @@ public class ApplicationFragment extends Fragment implements View.OnClickListene
 					tile.setScaleX(1f);
 					tile.setScaleY(1f);
 				} else {
-					tile.animate().setInterpolator(new android.view.animation.DecelerateInterpolator()).scaleX(scale).scaleY(scale).setDuration(tile.getResources().getInteger(R.integer.focus_ms));
+					tile.animate().setInterpolator(easing).scaleX(scale).scaleY(scale).setDuration(tile.getResources().getInteger(R.integer.focus_ms));
 				}
 			}
 		});
@@ -418,6 +420,7 @@ public class ApplicationFragment extends Fragment implements View.OnClickListene
 	}
 
 	private void setApplication(PackageManager pm, ApplicationView app, String appId) {
+
 		if (new Protection(getContext()).isHidden(appId))
 			appId = null;
 		try {
@@ -433,6 +436,8 @@ public class ApplicationFragment extends Fragment implements View.OnClickListene
 			if (TextUtils.isEmpty(appId) == false) {
 				PackageInfo pi = pm.getPackageInfo(appId, 0);
 				if (pi.applicationInfo.enabled) {
+					if (appId.equals(app.getAppId()) && Long.valueOf(pi.lastUpdateTime).equals(app.getTag())) return;
+					app.setTag(pi.lastUpdateTime);
 					AppInfo appInfo = new AppInfo(pm, pi.applicationInfo);
 					app.setImageDrawable(appInfo.getIcon())
 							.setText(appInfo.getName())
@@ -441,6 +446,7 @@ public class ApplicationFragment extends Fragment implements View.OnClickListene
 					setUnavailableApplication(app, appId);
 				}
 			} else {
+				app.setContentDescription(getString(R.string.empty_favorite,app.getPosition()+1));
 				app.setImageResource(R.drawable.ic_add)
 						.setText("")
 						.setAppId(null);
@@ -454,6 +460,7 @@ public class ApplicationFragment extends Fragment implements View.OnClickListene
 	}
 
 	private void setUnavailableApplication(ApplicationView app, String appId) {
+		app.setTag(null);
 		app.setImageResource(android.R.drawable.ic_dialog_alert)
 				.setText(getString(R.string.application_unavailable, appId))
 				.setAppId(appId);
@@ -537,12 +544,20 @@ public class ApplicationFragment extends Fragment implements View.OnClickListene
 	@Override
 	public void onDestroyView() {
 		glass().detach();
+		if (menu!=null) menu.dismiss();
+		menu=null;
+		mHandler.removeCallbacks(mTimerTick);
 		if (mNetwork != null)
 			mNetwork.stop();
 		mNetwork = null;
 		mIp = null;
 		mNetworkIcon = null;
 		mBatteryLayout = null;
+		mContainer=null;
+		mApplications=null;
+		mSettings=mGridView=null;
+		mClock=mDate=mIp=mBatteryLevel=null;
+		mBatteryIcon=null;
 		super.onDestroyView();
 	}
 
@@ -603,7 +618,7 @@ public class ApplicationFragment extends Fragment implements View.OnClickListene
 			openApplication(tile);
 			return;
 		}
-		android.app.AlertDialog menu = new android.app.AlertDialog.Builder(getActivity()).setTitle(tile.getName())
+		menu = new android.app.AlertDialog.Builder(getActivity()).setTitle(tile.getName())
 				.setItems(new String[]{getString(R.string.change_tile), getString(R.string.move_left),
 						getString(R.string.move_right)}, new android.content.DialogInterface.OnClickListener() {
 					@Override public void onClick(android.content.DialogInterface dialog, int which) {

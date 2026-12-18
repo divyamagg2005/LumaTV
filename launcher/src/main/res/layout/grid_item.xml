@@ -24,11 +24,11 @@
 			  android:background="@drawable/application_selector" android:padding="12dp"
 			  tools:ignore="UseCompoundDrawables">
 
-	<ImageView
+	<org.cosinus.launchertv.views.CatalogIcon
 		android:id="@+id/application_icon"
 		android:layout_width="68dp"
 		android:layout_height="68dp"
-		android:src="@mipmap/ic_launcher"
+		android:contentDescription="@null"
 		tools:ignore="ContentDescription"/>
 
 	<TextView

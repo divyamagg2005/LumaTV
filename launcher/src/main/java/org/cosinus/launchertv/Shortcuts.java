@@ -74,8 +74,12 @@ public class Shortcuts {
 	public void request(Intent data) throws JSONException, PackageManager.NameNotFoundException {
 		Intent intent = (Intent) data.getParcelableExtra(Intent.EXTRA_SHORTCUT_INTENT);
 		String name = data.getStringExtra(Intent.EXTRA_SHORTCUT_NAME);
-		if (intent == null || TextUtils.isEmpty(name))
+		if (intent == null || TextUtils.isEmpty(name) || name.length()>256 || getPending()!=null)
 			throw new IllegalArgumentException("Invalid shortcut");
+		ResolveInfo target=mContext.getPackageManager().resolveActivity(intent,0);
+		if (target==null || !target.activityInfo.exported || target.activityInfo.permission!=null ||
+				mContext.getPackageName().equals(target.activityInfo.packageName))
+			throw new IllegalArgumentException("Unavailable shortcut target");
 		JSONObject record = createRecord(name, getIcon(data));
 		record.put(URI, intent.toUri(Intent.URI_INTENT_SCHEME));
 		record.put(ACTION, intent.getAction());

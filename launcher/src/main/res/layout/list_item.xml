@@ -24,13 +24,13 @@
 			  android:padding="5dp"
 			  tools:ignore="UseCompoundDrawables">
 
-	<ImageView
+	<org.cosinus.launchertv.views.CatalogIcon
 		android:id="@+id/application_icon"
 		android:layout_width="48dp"
 		android:layout_height="48dp"
 		android:duplicateParentState="true"
 		android:focusable="false"
-		android:src="@mipmap/ic_launcher"
+		android:contentDescription="@null"
 		tools:ignore="ContentDescription"/>
 
 	<TextView

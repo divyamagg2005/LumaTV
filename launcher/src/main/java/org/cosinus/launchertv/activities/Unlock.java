@@ -80,35 +80,39 @@ public class Unlock extends Activity implements View.OnClickListener, DialogInte
 		mPin.getText().getChars(0, pin.length, pin, 0);
 		mPin.setText("");
 		mDialog.getButton(DialogInterface.BUTTON_POSITIVE).setEnabled(false);
-		mCheck = new AsyncTask<Void, Void, Boolean>() {
-			@Override
-			protected Boolean doInBackground(Void... args) {
-				try {
-					return (mProtection.verify(pin));
-				} catch (Exception e) {
-					return (false);
-				} finally {
-					Arrays.fill(pin, '\0');
-				}
-			}
-
-			@Override
-			protected void onPostExecute(Boolean valid) {
-				mCheck = null;
-				if (isFinishing())
-					return;
-				if (valid) {
-					Intent data = new Intent();
-					data.putExtra(ApplicationList.APP_ID, getIntent().getStringExtra(ApplicationList.APP_ID));
-					setResult(RESULT_OK, data);
-					finish();
-				} else {
-					mDialog.setMessage(getString(mProtection.getRetryDelay() > 0 ? R.string.pin_retry : R.string.pin_invalid));
-					mDialog.getButton(DialogInterface.BUTTON_POSITIVE).setEnabled(true);
-				}
-			}
-		};
+		mCheck = new CheckTask(this,pin);
 		mCheck.execute();
+	}
+
+	private static final class CheckTask extends AsyncTask<Void,Void,Boolean> {
+		private final java.lang.ref.WeakReference<Unlock> ref;
+		private final Protection protection;
+		private final char[] pin;
+		CheckTask(Unlock owner, char[] value) {
+			ref=new java.lang.ref.WeakReference<>(owner);
+			protection=owner.mProtection;
+			pin=value;
+		}
+		@Override protected Boolean doInBackground(Void... args) {
+			try { return protection.verify(pin); }
+			catch (Exception failure) { return false; }
+			finally { Arrays.fill(pin,'\0'); }
+		}
+		@Override protected void onCancelled(Boolean result) { Arrays.fill(pin,'\0'); }
+		@Override protected void onPostExecute(Boolean success) {
+			Unlock owner=ref.get();
+			if (owner==null || owner.isFinishing() || owner.mCheck!=this) return;
+			owner.mCheck=null;
+			if (success) {
+				Intent data = new Intent();
+				data.putExtra(ApplicationList.APP_ID,owner.getIntent().getStringExtra(ApplicationList.APP_ID));
+				owner.setResult(RESULT_OK,data);
+				owner.finish();
+			} else {
+				owner.mDialog.setMessage(owner.getString(owner.mProtection.getRetryDelay()>0 ? R.string.pin_retry : R.string.pin_invalid));
+				owner.mDialog.getButton(DialogInterface.BUTTON_POSITIVE).setEnabled(true);
+			}
+		}
 	}
 
 	@Override

@@ -39,14 +39,14 @@ public final class AppCatalog {
 		return (loadApplications(context, false));
 	}
 
-	public static List<AppInfo> loadApplications(Context context, boolean includeHidden) {
+	static List<AppInfo> query(Context context, String packageId) {
 		PackageManager packageManager = context.getPackageManager();
 		boolean debug = (context.getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0;
 		long start = debug ? android.os.Debug.getNativeHeapAllocatedSize() : 0;
 
 		Intent mainIntent = new Intent(Intent.ACTION_MAIN, null);
 		mainIntent.addCategory(Intent.CATEGORY_HOME);
-		List<ResolveInfo> intentActivities = packageManager.queryIntentActivities(mainIntent, 0);
+		List<ResolveInfo> intentActivities = packageManager.queryIntentActivities(mainIntent.setPackage(packageId), 0);
 		List<ResolveInfo> fallbackHomes = new ArrayList<>();
 		for (ResolveInfo activity : intentActivities) {
 			if (activity.priority < 0)
@@ -56,11 +56,11 @@ public final class AppCatalog {
 
 		mainIntent = new Intent(Intent.ACTION_MAIN, null);
 		mainIntent.addCategory(Intent.CATEGORY_LAUNCHER);
-		intentActivities.addAll(packageManager.queryIntentActivities(mainIntent, 0));
+		intentActivities.addAll(packageManager.queryIntentActivities(mainIntent.setPackage(packageId), 0));
 
 		mainIntent = new Intent(Intent.ACTION_MAIN, null);
 		mainIntent.addCategory(LEANBACK);
-		intentActivities.addAll(packageManager.queryIntentActivities(mainIntent, 0));
+		intentActivities.addAll(packageManager.queryIntentActivities(mainIntent.setPackage(packageId), 0));
 
 		intentActivities.addAll(fallbackHomes);
 		Set<String> knownPackages = new HashSet<>();
@@ -70,6 +70,7 @@ public final class AppCatalog {
 		long high = queried;
 		if (intentActivities != null) {
 			for (ResolveInfo resolveInfo : intentActivities) {
+				if (Thread.currentThread().isInterrupted()) break;
 				if (!context.getPackageName().equals(resolveInfo.activityInfo.packageName) &&
 					!knownPackages.contains(resolveInfo.activityInfo.packageName)) {
 					entries.add(new AppInfo(packageManager, resolveInfo));
@@ -80,8 +81,14 @@ public final class AppCatalog {
 		}
 
 		if (debug) android.util.Log.i("LumaTV", "catalog native KiB start=" + start/1024
-				+ " queried=" + queried/1024 + " iconLabelHigh=" + high/1024
+				+ " queried=" + queried/1024 + " labelHigh=" + high/1024
 				+ " end=" + android.os.Debug.getNativeHeapAllocatedSize()/1024);
+		return entries;
+	}
+
+	public static List<AppInfo> loadApplications(Context context, boolean includeHidden) {
+		List<AppInfo> entries = CatalogStore.snapshot(context);
+		if (Thread.currentThread().isInterrupted()) return entries;
 		entries.addAll(new Shortcuts(context).load());
 		entries.addAll(new Folders(context).load());
 		if (!includeHidden) {

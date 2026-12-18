@@ -185,6 +185,7 @@ public class ApplicationView extends LinearLayout {
 
 	public ApplicationView setText(CharSequence text) {
 		mText.setText(text);
+		if (!TextUtils.isEmpty(text)) setContentDescription(text);
 		return (this);
 	}
 

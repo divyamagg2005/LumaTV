@@ -20,6 +20,7 @@ public final class ControlCentre extends Activity {
     private TextView volume, quality, motion;
     private LinearLayout left, right;
     private boolean started;
+    private AlertDialog qualityDialog;
     private static final int MUSIC=AudioManager.STREAM_MUSIC;
 
     private int dp(int n) { return Utils.getPixelFromDp(this,n); }
@@ -88,7 +89,7 @@ public final class ControlCentre extends Activity {
                 .setPackage("com.cvte.tv.inspire.oversea"),"com.cvte.tv.inspire.oversea.InspireMainActivity");
         quality=button(right,"",v->{
             if (protectedSettings()) return;
-            new AlertDialog.Builder(this).setTitle("Graphics quality")
+            qualityDialog=new AlertDialog.Builder(this).setTitle("Graphics quality")
                     .setSingleChoiceItems(R.array.quality_labels,GlassRenderer.preferred(this),(d,i)->{
                         prefs.edit().putString("glass_quality",getResources().getStringArray(R.array.quality_values)[i]).apply();
                         d.dismiss(); refresh();
@@ -168,6 +169,8 @@ public final class ControlCentre extends Activity {
     }
     @Override protected void onPause() {
         started=false;
+        if (qualityDialog!=null) qualityDialog.dismiss();
+        qualityDialog=null;
         widgets.stop();
         super.onPause();
     }

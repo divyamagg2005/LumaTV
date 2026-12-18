@@ -46,6 +46,9 @@ import java.util.Map;
 import java.util.TreeMap;
 
 public class Network extends BroadcastReceiver {
+	private static boolean simulateOffline;
+	static void toggleSimulation() { simulateOffline=!simulateOffline; }
+	public static boolean simulated() { return simulateOffline; }
 	public enum State { NONE, WIFI, ETHERNET, OTHER, UNKNOWN }
 
 	private final ImageView mIcon;
@@ -53,6 +56,7 @@ public class Network extends BroadcastReceiver {
 	private final Context mContext;
 	private final TextView mView;
 	private final Handler mHandler = new Handler(Looper.getMainLooper());
+	private State displayed;
 	private boolean mRunning;
 	private boolean mRegistered;
 	private AlertDialog mDialog;
@@ -121,10 +125,12 @@ public class Network extends BroadcastReceiver {
 				mDialog.setMessage(text);
 		}
 		mHandler.removeCallbacks(mRefresh);
-		mHandler.postDelayed(mRefresh, REFRESH_DELAY);
+		if (!mRegistered || mView.getVisibility()==View.VISIBLE) mHandler.postDelayed(mRefresh,REFRESH_DELAY);
 	}
 
 	private void setState(State state) {
+		if (displayed==state) return;
+		displayed=state;
 		int icon;
 		int label;
 		switch (state) {
@@ -139,6 +145,7 @@ public class Network extends BroadcastReceiver {
 	}
 
 	public static State getState(Context context) {
+		if (simulateOffline) return State.NONE;
 		try {
 			ConnectivityManager manager = (ConnectivityManager) context.getSystemService(Context.CONNECTIVITY_SERVICE);
 			if (manager == null)

@@ -26,6 +26,12 @@ import android.support.annotation.NonNull;
 
 public class AppInfo {
 	private final Drawable mIcon;
+	private final ResolveInfo target;
+
+	public boolean isPackageEntry() { return target != null; }
+	public Drawable loadIcon(PackageManager pm) {
+		return target == null ? mIcon : target.loadIcon(pm);
+	}
 	private String mName;
 	private final String mPackageName;
 	private final String mId;
@@ -33,7 +39,8 @@ public class AppInfo {
 	AppInfo(PackageManager packageManager, ResolveInfo resolveInfo) {
 		mPackageName = resolveInfo.activityInfo.packageName;
 		mId = mPackageName;
-		mIcon = resolveInfo.loadIcon(packageManager);
+		target = resolveInfo;
+		mIcon = null;
 		try {
 			mName = resolveInfo.loadLabel(packageManager).toString();
 		} catch (Exception e) {
@@ -44,6 +51,7 @@ public class AppInfo {
 	public AppInfo(PackageManager packageManager, ApplicationInfo applicationInfo) {
 		mPackageName = applicationInfo.packageName;
 		mId = mPackageName;
+		target = null;
 		mIcon = applicationInfo.loadIcon(packageManager);
 		try {
 			mName = applicationInfo.loadLabel(packageManager).toString();
@@ -55,6 +63,7 @@ public class AppInfo {
 	public AppInfo(String id, String name, Drawable icon) {
 		mId = id;
 		mName = name;
+		target = null;
 		mIcon = icon;
 		mPackageName = null;
 	}

@@ -98,15 +98,14 @@ public class Protection {
 			editor.remove(RETRY_AT);
 		else if (attempts >= MAX_ATTEMPTS)
 			editor.putLong(RETRY_AT, System.currentTimeMillis() + RETRY_DELAY).putInt(ATTEMPTS, 0);
-		editor.commit();
-		return (valid);
+		return editor.commit() && valid;
 	}
 
 	public long getRetryDelay() {
 		long delay = mPreferences.getLong(RETRY_AT, 0) - System.currentTimeMillis();
 		if (delay > RETRY_DELAY) {
 			// Une remise à l’heure ne doit pas prolonger le blocage.
-			mPreferences.edit().putLong(RETRY_AT, System.currentTimeMillis() + RETRY_DELAY).commit();
+			mPreferences.edit().putLong(RETRY_AT, System.currentTimeMillis() + RETRY_DELAY).apply();
 			return (RETRY_DELAY);
 		}
 		return (Math.max(0, delay));

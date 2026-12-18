@@ -190,34 +190,35 @@ public class ProtectionSettings extends PreferenceActivity implements Preference
 		final char[] pin = mNewPin;
 		mNewPin = null;
 		dialog.getButton(DialogInterface.BUTTON_POSITIVE).setEnabled(false);
-		mSave = new AsyncTask<Void, Void, Boolean>() {
-			@Override
-			protected Boolean doInBackground(Void... args) {
-				try {
-					mProtection.setPin(pin);
-					return (true);
-				} catch (Exception e) {
-					return (false);
-				} finally {
-					Arrays.fill(pin, '\0');
-				}
-			}
-
-			@Override
-			protected void onPostExecute(Boolean saved) {
-				mSave = null;
-				if (isFinishing())
-					return;
-				dialog.dismiss();
-				if (saved) {
-					mAuthorized = true;
-					refresh();
-				} else {
-					Toast.makeText(ProtectionSettings.this, R.string.protection_error, Toast.LENGTH_LONG).show();
-				}
-			}
-		};
+		mSave = new SaveTask(this,pin);
 		mSave.execute();
+	}
+
+	private static final class SaveTask extends AsyncTask<Void,Void,Boolean> {
+		private final java.lang.ref.WeakReference<ProtectionSettings> ref;
+		private final Protection protection;
+		private final char[] pin;
+		SaveTask(ProtectionSettings owner, char[] value) {
+			ref=new java.lang.ref.WeakReference<>(owner);
+			protection=owner.mProtection;
+			pin=value;
+		}
+		@Override protected Boolean doInBackground(Void... args) {
+			try { protection.setPin(pin); return true; }
+			catch (Exception failure) { return false; }
+			finally { Arrays.fill(pin,'\0'); }
+		}
+		@Override protected void onCancelled(Boolean result) { Arrays.fill(pin,'\0'); }
+		@Override protected void onPostExecute(Boolean success) {
+			ProtectionSettings owner=ref.get();
+			if (owner==null || owner.isFinishing() || owner.mSave!=this) return;
+			owner.mSave=null;
+			owner.mDialog.dismiss();
+			if (success) {
+				owner.mAuthorized=true;
+				owner.refresh();
+			} else Toast.makeText(owner,R.string.protection_error,Toast.LENGTH_LONG).show();
+		}
 	}
 
 	private void clearPin() {

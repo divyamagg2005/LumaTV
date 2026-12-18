@@ -48,6 +48,7 @@ public class Launcher extends FragmentActivity {
 	private View previous;
 	private android.widget.TextView clock;
 	private int exitKey = -1;
+	private static final int[] CLOCK_POSITIONS = {51,53,85,83};
 	private final Runnable idle = new Runnable() {
 		@Override public void run() {
 			if (!active || !hasWindowFocus()) return;
@@ -62,12 +63,13 @@ public class Launcher extends FragmentActivity {
 				clock.setFocusable(true);
 				addContentView(clock,new android.view.ViewGroup.LayoutParams(-1,-1));
 				clock.requestFocus();
+				android.util.Log.i("LumaTV","Clock visible");
 			}
 			long now=System.currentTimeMillis();
-			int[] positions={51,53,85,83};
+
 			int pad=Utils.getPixelFromDp(Launcher.this,90);
 			clock.setPadding(pad,pad,pad,pad);
-			clock.setGravity(positions[(int)((now/60000)%4)]);
+			clock.setGravity(CLOCK_POSITIONS[(int)((now/60000)%4)]);
 			clock.setText(android.text.format.DateFormat.getTimeFormat(Launcher.this).format(new java.util.Date()));
 			timer.postDelayed(this,60000-now%60000);
 		}
@@ -90,6 +92,7 @@ public class Launcher extends FragmentActivity {
 		if (clock!=null) {
 			((android.view.ViewGroup)clock.getParent()).removeView(clock);
 			clock=null;
+			android.util.Log.i("LumaTV","Clock dismissed");
 			if (active) homeClock(true);
 			if (previous!=null) previous.requestFocus();
 			previous=null;
@@ -101,6 +104,23 @@ public class Launcher extends FragmentActivity {
 			exitKey=event.getAction()==android.view.KeyEvent.ACTION_UP ? -1 : key;
 			dismissClock();
 			schedule();
+			return true;
+		}
+		// Debug-only local test keys. No exported components or system state changes.
+		if ((getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE)!=0 &&
+				(key==android.view.KeyEvent.KEYCODE_F8 || key==android.view.KeyEvent.KEYCODE_F9)) {
+			if (event.getAction()==android.view.KeyEvent.ACTION_DOWN && event.getRepeatCount()==0) {
+				if (key==android.view.KeyEvent.KEYCODE_F8 && Build.VERSION.SDK_INT>=16) {
+					int before=CatalogStore.bytes();
+					((CatalogStore)getApplication()).onTrimMemory(TRIM_MEMORY_RUNNING_LOW);
+					onTrimMemory(TRIM_MEMORY_RUNNING_LOW);
+					android.util.Log.i("LumaTV","simulated trim icon bytes "+before+" -> "+CatalogStore.bytes());
+				} else {
+					Network.toggleSimulation();
+					android.util.Log.i("LumaTV","offline simulation="+Network.simulated());
+					android.widget.Toast.makeText(this,Network.simulated()?"Simulated offline":"Network detection restored",android.widget.Toast.LENGTH_SHORT).show();
+				}
+			}
 			return true;
 		}
 		schedule();

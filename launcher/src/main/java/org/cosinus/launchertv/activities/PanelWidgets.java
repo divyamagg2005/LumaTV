@@ -45,7 +45,8 @@ final class PanelWidgets implements Runnable {
         boolean cached=age>=0 && age<86400000L;
         weather.setText(host.getString(R.string.widget_weather,city,cached ? prefs.getString(key,"")+" (cached)" : "Unavailable"));
         long since=now-prefs.getLong(key+"_attempt",0);
-        if (since>=0 && since<3600000L || Network.getState(host)==Network.State.NONE) return;
+        if (Network.getState(host)==Network.State.NONE) { android.util.Log.i("LumaTV","weather offline, no request"); return; }
+        if (since>=0 && since<3600000L) return;
         prefs.edit().putLong(key+"_attempt",now).apply();
         job=new Weather(this,city);
         job.execute(points[i]);
@@ -58,7 +59,7 @@ final class PanelWidgets implements Runnable {
         ActivityManager am=(ActivityManager)host.getSystemService(Context.ACTIVITY_SERVICE);
         Debug.MemoryInfo mem=new Debug.MemoryInfo();
         Debug.getMemoryInfo(mem);
-        details.setText(host.getString(R.string.widget_device,Network.getState(host),Build.MODEL,
+        details.setText(host.getString(R.string.widget_device,Network.simulated()?"NONE (simulated)":Network.getState(host),Build.MODEL,
                 Build.VERSION.RELEASE,Build.VERSION.SDK_INT,am.getMemoryClass(),mem.getTotalPss()));
         time.postDelayed(this,60000-System.currentTimeMillis()%60000);
     }
@@ -83,7 +84,9 @@ final class PanelWidgets implements Runnable {
                 c.setInstanceFollowRedirects(false);
                 c.setConnectTimeout(6000);
                 c.setReadTimeout(6000);
-                if (c.getResponseCode()!=200) return null;
+                int status=c.getResponseCode();
+                android.util.Log.i("LumaTV","weather HTTP "+status);
+                if (status!=200) return null;
                 StringBuilder json=new StringBuilder();
                 try (Reader in=new InputStreamReader(c.getInputStream(),"UTF-8")) {
                     char[] buffer=new char[512];
@@ -95,6 +98,13 @@ final class PanelWidgets implements Runnable {
                 }
                 return new JSONObject(json.toString()).getJSONObject("current").getDouble("temperature_2m")+" °C";
             } catch (Exception unavailable) {
+                Throwable reason=unavailable;
+                for (int depth=0;reason!=null && depth<5;depth++,reason=reason.getCause()) {
+                    String text=String.valueOf(reason.getMessage()).toLowerCase(java.util.Locale.ROOT);
+                    String phase=text.contains("trust anchor")?"trust chain":text.contains("protocol version")?"protocol":
+                            text.contains("handshake")?"handshake":text.contains("expired")?"expired":"unknown";
+                    android.util.Log.w("LumaTV","weather "+reason.getClass().getSimpleName()+" "+phase);
+                }
                 return null;
             } finally { if (c!=null) c.disconnect(); }
         }

@@ -19,6 +19,8 @@ public final class GlassSurface extends Drawable {
     private BitmapShader sample;
     private Shader wash;
     private float sx, sy;
+    private int lastX, lastY;
+    private boolean aligned;
 
     public GlassSurface(View host, Kind kind, int quality) {
         this.host = host;
@@ -28,6 +30,7 @@ public final class GlassSurface extends Drawable {
     }
 
     void sample(Bitmap image, int w, int h) {
+        aligned = false;
         sample = image == null ? null : new BitmapShader(image, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP);
         if (image != null) {
             sx = (float) w / image.getWidth();
@@ -54,9 +57,15 @@ public final class GlassSurface extends Drawable {
         if (sample != null) {
             host.getLocationInWindow(origin);
             host.getRootView().getLocationInWindow(root);
-            transform.setScale(sx,sy);
-            transform.postTranslate(root[0]-origin[0],root[1]-origin[1]);
-            sample.setLocalMatrix(transform);
+            int x=root[0]-origin[0], y=root[1]-origin[1];
+            if (!aligned || x!=lastX || y!=lastY) {
+                transform.setScale(sx,sy);
+                transform.postTranslate(x,y);
+                sample.setLocalMatrix(transform);
+                lastX=x;
+                lastY=y;
+                aligned=true;
+            }
             paint.setShader(sample);
             c.drawRoundRect(rect,radius,radius,paint);
         }

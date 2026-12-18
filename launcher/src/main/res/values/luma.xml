@@ -54,4 +54,5 @@
     <string name="widget_weather">%1$s   ·   %2$s\nOpen-Meteo</string>
     <string name="widget_time">%1$s\n%2$s</string>
     <string name="widget_device">Network    %1$s\n\n%2$s\nAndroid %3$s    ·    API %4$d\nMemory class    %5$d MiB\nProcess PSS    %6$d KiB</string>
+    <string name="empty_favorite">Choose favorite %1$d</string>
 </resources>

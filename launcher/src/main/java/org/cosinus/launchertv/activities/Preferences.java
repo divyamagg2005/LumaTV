@@ -300,28 +300,30 @@ public class Preferences extends PreferenceActivity {
 		mWallpaperDialog.setCancelable(false);
 		mWallpaperDialog.getButton(DialogInterface.BUTTON_POSITIVE).setEnabled(false);
 		mWallpaperDialog.getButton(DialogInterface.BUTTON_NEGATIVE).setEnabled(false);
-		final Context context = getApplicationContext();
-		mWallpaperReset = new AsyncTask<Void, Void, Boolean>() {
-			@Override
-			protected Boolean doInBackground(Void... args) {
-				try {
-					Background.reset(context);
-					return (true);
-				} catch (Exception e) {
-					return (false);
-				}
-			}
-
-			@Override
-			protected void onPostExecute(Boolean success) {
-				mWallpaperReset = null;
-				if (!isFinishing()) {
-					mWallpaperDialog.dismiss();
-					Toast.makeText(Preferences.this, success ? R.string.wallpaper_restored : R.string.wallpaper_error, Toast.LENGTH_LONG).show();
-				}
-			}
-		};
+		mWallpaperReset = new ResetTask(this);
 		mWallpaperReset.execute();
+	}
+
+	private static final class ResetTask extends AsyncTask<Void,Void,Boolean> {
+		private final java.lang.ref.WeakReference<Preferences> ref;
+		private final Context context;
+		ResetTask(Preferences owner) {
+			ref=new java.lang.ref.WeakReference<>(owner);
+			context=owner.getApplicationContext();
+		}
+		@Override protected Boolean doInBackground(Void... args) {
+			try { Background.reset(context); return true; }
+			catch (Exception failure) { return false; }
+
+		}
+
+		@Override protected void onPostExecute(Boolean success) {
+			Preferences owner=ref.get();
+			if (owner==null || owner.isFinishing() || owner.mWallpaperReset!=this) return;
+			owner.mWallpaperReset=null;
+			owner.mWallpaperDialog.dismiss();
+			Toast.makeText(owner, success ? R.string.wallpaper_restored : R.string.wallpaper_error,Toast.LENGTH_LONG).show();
+		}
 	}
 
 	private void openHomeSettings() {
