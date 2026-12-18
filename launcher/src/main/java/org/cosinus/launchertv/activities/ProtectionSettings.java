@@ -35,7 +35,8 @@ import org.cosinus.launchertv.AppInfo;
 import org.cosinus.launchertv.Folders;
 import org.cosinus.launchertv.Protection;
 import org.cosinus.launchertv.R;
-import org.cosinus.launchertv.Utils;
+// LumaTV package resolution
+import org.cosinus.launchertv.AppCatalog;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -99,7 +100,7 @@ public class ProtectionSettings extends PreferenceActivity implements Preference
 
 	private void chooseItems(final String key) {
 		final List<AppInfo> apps = new ArrayList<>();
-		for (AppInfo app : Utils.loadApplications(this, true)) {
+		for (AppInfo app : AppCatalog.loadApplications(this, true)) {
 			if (Protection.LOCKED.equals(key) || !Folders.isFolder(app.getId()))
 				apps.add(app);
 		}

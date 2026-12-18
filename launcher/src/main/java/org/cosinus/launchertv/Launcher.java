@@ -28,9 +28,22 @@ import org.cosinus.launchertv.fragments.ApplicationFragment;
 
 public class Launcher extends FragmentActivity {
 	private HomeImage mHomeImage;
+	private long started;
+
+	@Override
+	public void onWindowFocusChanged(boolean focused) {
+		super.onWindowFocusChanged(focused);
+		if (focused && started != 0) {
+			if ((getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0)
+				DeviceDiagnostics.report(this, started);
+			started = 0;
+		}
+	}
 
 	@Override
 	protected void onCreate(Bundle savedInstanceState) {
+		// LumaTV measures activity creation through first window focus.
+		started = android.os.SystemClock.uptimeMillis();
 		super.onCreate(savedInstanceState);
 
 		new Setup(this).initializeApplications();

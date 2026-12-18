@@ -1,3 +1,4 @@
+// Modified for LumaTV variant identity and signing.
 /*
  * Simple TV Launcher
  * Copyright 2017 Alexandre Del Bigio
@@ -55,7 +56,7 @@ android {
     }
 
     defaultConfig {
-        applicationId "org.cosinus.launchertv"
+        applicationId "com.lumatv.launcher"
         minSdkVersion 14
         targetSdkVersion 37
         versionCode 202
@@ -85,7 +86,7 @@ android {
         }
         debug {
             applicationIdSuffix ".debug"
-            enableAndroidTestCoverage true
+            signingConfig.enableV1Signing = true
         }
     }
 }

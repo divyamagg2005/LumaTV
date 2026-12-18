@@ -35,7 +35,8 @@ import org.cosinus.launchertv.R;
 import org.cosinus.launchertv.Protection;
 import org.cosinus.launchertv.Setup;
 import org.cosinus.launchertv.Shortcuts;
-import org.cosinus.launchertv.Utils;
+// LumaTV package resolution
+import org.cosinus.launchertv.AppCatalog;
 import org.cosinus.launchertv.views.ApplicationAdapter;
 
 import java.util.ArrayList;
@@ -119,7 +120,7 @@ public class Folder extends Activity implements View.OnClickListener, AdapterVie
 		findViewById(R.id.folder_delete).setVisibility(locked ? View.GONE : View.VISIBLE);
 		findViewById(R.id.folder_hint).setVisibility(locked ? View.GONE : View.VISIBLE);
 		try {
-			List<AppInfo> available = Utils.loadApplications(this);
+			List<AppInfo> available = AppCatalog.loadApplications(this);
 			List<AppInfo> entries = new ArrayList<>();
 			for (String id : mFolders.getItems(mId)) {
 				if (!new Protection(this).isHidden(id))
@@ -158,7 +159,7 @@ public class Folder extends Activity implements View.OnClickListener, AdapterVie
 			if (Shortcuts.isShortcut(id)) {
 				new Shortcuts(this).launch(id);
 			} else {
-				Intent intent = Utils.getLaunchIntentForPackage(this, id);
+				Intent intent = AppCatalog.getLaunchIntentForPackage(this, id);
 				if (intent == null)
 					throw new android.content.ActivityNotFoundException();
 				startActivity(intent);

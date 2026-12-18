@@ -48,6 +48,8 @@ import org.cosinus.launchertv.Shortcuts;
 import org.cosinus.launchertv.Folders;
 import org.cosinus.launchertv.Protection;
 import org.cosinus.launchertv.activities.Folder;
+// LumaTV package resolution
+import org.cosinus.launchertv.AppCatalog;
 import org.cosinus.launchertv.Utils;
 import org.cosinus.launchertv.activities.AddShortcut;
 import org.cosinus.launchertv.activities.ApplicationList;
@@ -559,7 +561,7 @@ public class ApplicationFragment extends Fragment implements View.OnClickListene
 				new Shortcuts(getContext()).launch(appId);
 				return;
 			}
-			Intent startApp = Utils.getLaunchIntentForPackage(getContext(), appId);
+			Intent startApp = AppCatalog.getLaunchIntentForPackage(getContext(), appId);
 			if (startApp == null) {
 				Toast.makeText(getActivity(), getString(R.string.application_unavailable, appId), Toast.LENGTH_LONG).show();
 				return;

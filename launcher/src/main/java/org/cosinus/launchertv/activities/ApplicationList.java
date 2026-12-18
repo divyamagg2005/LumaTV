@@ -32,7 +32,8 @@ import android.widget.EditText;
 import org.cosinus.launchertv.AppInfo;
 import org.cosinus.launchertv.Folders;
 import org.cosinus.launchertv.R;
-import org.cosinus.launchertv.Utils;
+// LumaTV package resolution
+import org.cosinus.launchertv.AppCatalog;
 import org.cosinus.launchertv.views.ApplicationAdapter;
 
 import java.util.Iterator;
@@ -76,7 +77,7 @@ public class ApplicationList extends Activity implements AdapterView.OnItemClick
 		protected AppInfo[] doInBackground(Void... params) {
 			if (isCancelled())
 				return (null);
-			List<AppInfo> apps = Utils.loadApplications(mContext);
+			List<AppInfo> apps = AppCatalog.loadApplications(mContext);
 			if (isCancelled())
 				return (null);
 			if (mExcludeFolders) {
