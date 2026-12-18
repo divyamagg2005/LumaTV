@@ -63,7 +63,7 @@ public class Launcher extends FragmentActivity {
 				clock.setFocusable(true);
 				addContentView(clock,new android.view.ViewGroup.LayoutParams(-1,-1));
 				clock.requestFocus();
-				android.util.Log.i("LumaTV","Clock visible");
+				if (BuildConfig.DEBUG) android.util.Log.i("LumaTV","Clock visible");
 			}
 			long now=System.currentTimeMillis();
 
@@ -92,7 +92,7 @@ public class Launcher extends FragmentActivity {
 		if (clock!=null) {
 			((android.view.ViewGroup)clock.getParent()).removeView(clock);
 			clock=null;
-			android.util.Log.i("LumaTV","Clock dismissed");
+			if (BuildConfig.DEBUG) android.util.Log.i("LumaTV","Clock dismissed");
 			if (active) homeClock(true);
 			if (previous!=null) previous.requestFocus();
 			previous=null;
@@ -107,7 +107,7 @@ public class Launcher extends FragmentActivity {
 			return true;
 		}
 		// Debug-only local test keys. No exported components or system state changes.
-		if ((getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE)!=0 &&
+		if (BuildConfig.DEBUG &&
 				(key==android.view.KeyEvent.KEYCODE_F8 || key==android.view.KeyEvent.KEYCODE_F9)) {
 			if (event.getAction()==android.view.KeyEvent.ACTION_DOWN && event.getRepeatCount()==0) {
 				if (key==android.view.KeyEvent.KEYCODE_F8 && Build.VERSION.SDK_INT>=16) {
@@ -153,7 +153,7 @@ public class Launcher extends FragmentActivity {
 	@Override
 	protected void onCreate(Bundle savedInstanceState) {
 		// LumaTV measures activity creation through first window focus.
-		started = android.os.SystemClock.uptimeMillis();
+		if (BuildConfig.DEBUG) started = android.os.SystemClock.uptimeMillis();
 		super.onCreate(savedInstanceState);
 
 		new Setup(this).initializeApplications();

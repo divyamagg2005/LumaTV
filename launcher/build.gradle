@@ -55,23 +55,13 @@ android {
         targetCompatibility JavaVersion.VERSION_1_8
     }
 
+    buildFeatures { buildConfig true }
     defaultConfig {
         applicationId "com.lumatv.launcher"
         minSdkVersion 14
         targetSdkVersion 37
-        versionCode 202
-        versionName "2.0.2"
-    }
-
-    signingConfigs {
-        if (project.hasProperty('keystorePassword')) {
-            release {
-                storeFile file(property('keystoreFile'))
-                storePassword property('keystorePassword')
-                keyAlias property('keystoreAlias')
-                keyPassword property('keystorePassword')
-            }
-        }
+        versionCode 203
+        versionName "1.0.0"
     }
 
     buildTypes {
@@ -79,10 +69,7 @@ android {
             debuggable false
             jniDebuggable false
             minifyEnabled false
-            if (project.hasProperty('keystorePassword')) {
-                //noinspection GroovyAssignabilityCheck
-                signingConfig signingConfigs.release
-            }
+
         }
         debug {
             applicationIdSuffix ".debug"

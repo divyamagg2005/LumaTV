@@ -54,3 +54,7 @@ build.sh
 
 # Local development tools and notes
 .build/
+
+*.p12
+*.dpapi
+*.idsig

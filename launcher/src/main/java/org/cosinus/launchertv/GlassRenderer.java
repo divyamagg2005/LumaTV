@@ -99,7 +99,7 @@ public final class GlassRenderer implements View.OnLayoutChangeListener {
         statusGlass=new GlassSurface(status,GlassSurface.Kind.STATUS,q);
         dock.setBackgroundDrawable(dockGlass);
         status.setBackgroundDrawable(statusGlass);
-        Log.i("LumaTV","quality="+q+" twilight="+scene+" reduced="+reduced(home));
+        if (BuildConfig.DEBUG) Log.i("LumaTV","quality="+q+" twilight="+scene+" reduced="+reduced(home));
         if (q>0 && w>0 && h>0 && (scene || photo!=null)) {
             pending=new WallpaperCache(this,photo,fit,w,h,q);
             pending.execute();
@@ -112,18 +112,18 @@ public final class GlassRenderer implements View.OnLayoutChangeListener {
         if (result==null) { pressure(); return; }
         dockGlass.sample(result,width,height);
         statusGlass.sample(result,width,height);
-        Log.i("LumaTV","glass sample="+result.getWidth()+"x"+result.getHeight());
+        if (BuildConfig.DEBUG) Log.i("LumaTV","glass sample="+result.getWidth()+"x"+result.getHeight());
     }
 
     public boolean motion() { return quality>0 && !reduced(home); }
 
     public void probe() {
-        if (Build.VERSION.SDK_INT>=16 && quality>0 && home.hasWindowFocus())
+        if (Build.VERSION.SDK_INT>=16 && (quality==2 || (BuildConfig.DEBUG && quality>0)) && home.hasWindowFocus())
             FrameProbe.start(this);
     }
 
     void frames(int count,long elapsed,long worst) {
-        Log.i("LumaTV","focus q="+quality+" intervals="+count+" elapsedUs="+elapsed/1000+" maxUs="+worst/1000);
+        if (BuildConfig.DEBUG) Log.i("LumaTV","focus q="+quality+" intervals="+count+" elapsedUs="+elapsed/1000+" maxUs="+worst/1000);
         if (quality==2 && count>0) {
             slowSamples=elapsed/count>40000000L ? slowSamples+1 : 0;
             if (slowSamples>=3) pressure();

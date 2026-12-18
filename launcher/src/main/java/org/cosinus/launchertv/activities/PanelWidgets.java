@@ -45,7 +45,7 @@ final class PanelWidgets implements Runnable {
         boolean cached=age>=0 && age<86400000L;
         weather.setText(host.getString(R.string.widget_weather,city,cached ? prefs.getString(key,"")+" (cached)" : "Unavailable"));
         long since=now-prefs.getLong(key+"_attempt",0);
-        if (Network.getState(host)==Network.State.NONE) { android.util.Log.i("LumaTV","weather offline, no request"); return; }
+        if (Network.getState(host)==Network.State.NONE) { if (org.cosinus.launchertv.BuildConfig.DEBUG) android.util.Log.i("LumaTV","weather offline, no request"); return; }
         if (since>=0 && since<3600000L) return;
         prefs.edit().putLong(key+"_attempt",now).apply();
         job=new Weather(this,city);
@@ -85,7 +85,7 @@ final class PanelWidgets implements Runnable {
                 c.setConnectTimeout(6000);
                 c.setReadTimeout(6000);
                 int status=c.getResponseCode();
-                android.util.Log.i("LumaTV","weather HTTP "+status);
+                if (org.cosinus.launchertv.BuildConfig.DEBUG) android.util.Log.i("LumaTV","weather HTTP "+status);
                 if (status!=200) return null;
                 StringBuilder json=new StringBuilder();
                 try (Reader in=new InputStreamReader(c.getInputStream(),"UTF-8")) {
@@ -98,6 +98,7 @@ final class PanelWidgets implements Runnable {
                 }
                 return new JSONObject(json.toString()).getJSONObject("current").getDouble("temperature_2m")+" °C";
             } catch (Exception unavailable) {
+                if (!org.cosinus.launchertv.BuildConfig.DEBUG) return null;
                 Throwable reason=unavailable;
                 for (int depth=0;reason!=null && depth<5;depth++,reason=reason.getCause()) {
                     String text=String.valueOf(reason.getMessage()).toLowerCase(java.util.Locale.ROOT);

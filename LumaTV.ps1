@@ -27,7 +27,7 @@ function Test-DebugApk {
         throw 'Check launcher filters'
     }
     $signature = & "$tools\apksigner.bat" verify --verbose $apk
-    if ($LASTEXITCODE -or !($signature -match '^Verified using v1 scheme .*: true')) { throw 'v1 verification failed' }
+    if ($LASTEXITCODE -or !($signature -match '^Verified using v1 scheme .*: true') -or !($signature -match '^Verified using v2 scheme .*: true')) { throw 'APK v1/v2 verification failed' }
     $signature -match '^Verified using'
     $apk
 }

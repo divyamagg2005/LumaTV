@@ -101,7 +101,7 @@ public class ApplicationView extends LinearLayout {
 
 	@Override
 	public boolean onKeyDown(int keyCode, KeyEvent event) {
-		Log.d(TAG, "keyCode => " + keyCode);
+		if (org.cosinus.launchertv.BuildConfig.DEBUG) Log.d(TAG, "keyCode => " + keyCode);
 		if (keyCode == KeyEvent.KEYCODE_MENU) {
 			if (mMenuClickListener != null) {
 				mMenuClickListener.onClick(this);

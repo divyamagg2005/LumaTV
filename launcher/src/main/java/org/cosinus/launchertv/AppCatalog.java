@@ -72,6 +72,7 @@ public final class AppCatalog {
 			for (ResolveInfo resolveInfo : intentActivities) {
 				if (Thread.currentThread().isInterrupted()) break;
 				if (!context.getPackageName().equals(resolveInfo.activityInfo.packageName) &&
+					(BuildConfig.DEBUG || !"com.lumatv.launcher.debug".equals(resolveInfo.activityInfo.packageName)) &&
 					!knownPackages.contains(resolveInfo.activityInfo.packageName)) {
 					entries.add(new AppInfo(packageManager, resolveInfo));
 					if (debug) high = Math.max(high,android.os.Debug.getNativeHeapAllocatedSize());
