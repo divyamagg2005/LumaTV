@@ -60,8 +60,8 @@ android {
         applicationId "com.lumatv.launcher"
         minSdkVersion 14
         targetSdkVersion 37
-        versionCode 203
-        versionName "1.0.0"
+        versionCode 204
+        versionName "1.0.1"
     }
 
     buildTypes {

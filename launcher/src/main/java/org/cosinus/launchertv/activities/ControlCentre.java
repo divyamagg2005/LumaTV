@@ -83,8 +83,19 @@ public final class ControlCentre extends Activity {
         } else label(right,"Media volume unavailable",18,50);
         external("Wi-Fi via Network settings",new Intent(Settings.ACTION_WIFI_SETTINGS),null);
         external("System settings",new Intent(Settings.ACTION_SETTINGS),null);
-        external("TV sources",new Intent("android.intent.action.INPUTSOURCE").setPackage("com.cvte.tv.hotkey"),
+        Intent viewer=checked(new Intent(Intent.ACTION_MAIN).addCategory("android.intent.category.TV_HOME")
+                .setPackage("com.cvte.tv.setting").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                "com.cvte.tv.setting.TvSettingActivity");
+        Intent picker=checked(new Intent("android.intent.action.INPUTSOURCE").setPackage("com.cvte.tv.hotkey"),
                 "com.cvte.tv.hotkey.InputSourceActivity");
+        if (picker!=null) button(right,"TV sources    ›",v->{
+            // CVTE's picker switches the tuner but closes onto the previous task.
+            // Put the OEM video surface below it so HDMI remains visible on dismissal.
+            try {
+                if (viewer!=null) startActivity(viewer);
+                startActivity(picker);
+            } catch (ActivityNotFoundException | SecurityException denied) { unavailable(); }
+        });
         external("Original TV launcher",new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
                 .setPackage("com.cvte.tv.inspire.oversea"),"com.cvte.tv.inspire.oversea.InspireMainActivity");
         quality=button(right,"",v->{
@@ -102,6 +113,7 @@ public final class ControlCentre extends Activity {
         });
         button(right,"Wallpaper and photos",v->settings("preference_choose_image"));
         button(right,"Wallpaper dimming",v->settings("dim"));
+        if (viewer!=null) externalButton("Watch current input",viewer);
         if (volume!=null) volume.requestFocus();
         else right.requestFocus();
     }
@@ -145,18 +157,26 @@ public final class ControlCentre extends Activity {
     }
     private void unavailable() { Toast.makeText(this,"Unavailable on this TV",Toast.LENGTH_SHORT).show(); }
 
-    private void external(String label,Intent intent,String expected) {
+    private Intent checked(Intent intent,String expected) {
         ResolveInfo info=getPackageManager().resolveActivity(intent,PackageManager.MATCH_DEFAULT_ONLY);
-        if (info==null || !info.activityInfo.exported || info.activityInfo.permission!=null) return;
+        if (info==null || !info.activityInfo.exported || info.activityInfo.permission!=null) return null;
         ActivityInfo a=info.activityInfo;
-        if (expected!=null && (!expected.equals(a.name) || (a.applicationInfo.flags & ApplicationInfo.FLAG_SYSTEM)==0)) return;
+        if (expected!=null && (!expected.equals(a.name) || (a.applicationInfo.flags & ApplicationInfo.FLAG_SYSTEM)==0)) return null;
         Protection protection=new Protection(this);
-        if (protection.isHidden(a.packageName) || protection.isLocked(a.packageName)) return;
+        if (protection.isHidden(a.packageName) || protection.isLocked(a.packageName)) return null;
         intent.setClassName(a.packageName,a.name);
+        return intent;
+    }
+
+    private void external(String label,Intent intent,String expected) {
+        if (checked(intent,expected)!=null) externalButton(label,intent);
+    }
+
+    private void externalButton(String label,Intent intent) {
         button(right,label+"    ›",v->{
             try {
                 startActivity(intent);
-                if (intent.hasCategory(Intent.CATEGORY_HOME)) LaunchHistory.record(this,a.packageName);
+                if (intent.hasCategory(Intent.CATEGORY_HOME)) LaunchHistory.record(this,intent.getComponent().getPackageName());
             } catch (ActivityNotFoundException | SecurityException denied) { unavailable(); }
         });
     }
