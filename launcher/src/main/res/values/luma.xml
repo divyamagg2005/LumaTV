@@ -1,14 +1,14 @@
 <resources>
     <color name="night">#10182B</color>
-    <color name="surface">#AD202D49</color>
-    <color name="lift">#ED394E70</color>
+    <color name="surface">#89202D49</color>
+    <color name="lift">#ED416281</color>
     <color name="press">#FF246273</color>
     <color name="ice">#BFFFF6</color>
     <dimen name="safe_y">40dp</dimen>
     <dimen name="tile_radius">18dp</dimen>
     <dimen name="ring">3dp</dimen>
     <dimen name="tile_label">19sp</dimen>
-    <dimen name="dock_height">152dp</dimen>
+    <dimen name="dock_height">176dp</dimen>
     <dimen name="gap">16dp</dimen>
     <integer name="focus_ms">135</integer>
     <integer name="focus_percent">105</integer>
@@ -21,4 +21,37 @@
     <string name="change_tile">Change favorite</string>
     <string name="edit_hint">Hold OK to edit</string>
     <string name="loading_apps">Loading applications…</string>
+    <string name="glass_quality">Graphics quality</string>
+    <string-array name="quality_labels"><item>Performance</item><item>Balanced</item><item>Enhanced</item></string-array>
+    <string-array name="quality_values" translatable="false"><item>performance</item><item>balanced</item><item>enhanced</item></string-array>
+    <style name="HomeAction">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">52dp</item>
+        <item name="android:layout_marginRight">14dp</item>
+        <item name="android:paddingLeft">18dp</item>
+        <item name="android:paddingRight">18dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textSize">19sp</item>
+        <item name="android:textColor">#ffffff</item>
+        <item name="android:focusable">true</item>
+        <item name="android:background">@drawable/application_selector</item>
+    </style>
+    <string name="search">Search</string>
+    <string name="recent">Recent</string>
+    <string name="controls">Controls</string>
+    <string name="photo_dim">Wallpaper dimming</string>
+    <string name="saver">Clock after 3 minutes of inactivity</string>
+    <string name="weather">Weather · Open-Meteo</string>
+    <string name="weather_note">Optional. Sends the selected city coordinates to Open-Meteo over HTTPS.</string>
+    <string-array name="cities"><item>Off</item><item>Delhi</item><item>Mumbai</item><item>Kolkata</item><item>Bengaluru</item><item>Chennai</item><item>London</item><item>New York</item></string-array>
+    <string-array name="dimming"><item>0%</item><item>20%</item><item>40%</item><item>60%</item></string-array>
+    <string name="query_text">Search    %1$s▏</string>
+    <string name="history_title">Recently opened through LumaTV</string>
+    <string name="no_history">No apps opened through LumaTV yet</string>
+    <string name="no_results">No matching applications</string>
+    <string name="media_level">‹   Media volume   %1$d / %2$d   ›       OK  ·  %3$s</string>
+    <string name="action_value">%1$s     ·     %2$s</string>
+    <string name="widget_weather">%1$s   ·   %2$s\nOpen-Meteo</string>
+    <string name="widget_time">%1$s\n%2$s</string>
+    <string name="widget_device">Network    %1$s\n\n%2$s\nAndroid %3$s    ·    API %4$d\nMemory class    %5$d MiB\nProcess PSS    %6$d KiB</string>
 </resources>

@@ -57,6 +57,66 @@ public class ApplicationList extends Activity implements AdapterView.OnItemClick
 	private int mApplication = -1;
 	private int mViewType = 0;
 	private AbsListView mListView;
+	private AppInfo[] catalog;
+	private String query = "";
+	private int mode;
+	private android.widget.TextView title;
+	private android.widget.TextView empty;
+
+	private void keyboard() {
+		android.widget.LinearLayout board = (android.widget.LinearLayout)findViewById(R.id.keyboard);
+		board.setVisibility(View.VISIBLE);
+		int gap = org.cosinus.launchertv.Utils.getPixelFromDp(this, 4);
+		for (String row : new String[]{"ABCDEFGHIJKLM", "NOPQRSTUVWXYZ", "1234567890 -<"}) {
+			android.widget.LinearLayout line = new android.widget.LinearLayout(this);
+			board.addView(line);
+			for (final char key : row.toCharArray()) {
+				android.widget.TextView button = new android.widget.TextView(this);
+				button.setBackgroundResource(R.drawable.application_selector);
+				button.setFocusable(true);
+				button.setGravity(android.view.Gravity.CENTER);
+				button.setTextColor(android.graphics.Color.WHITE);
+				button.setTextSize(20);
+				button.setText(key=='<' ? "DEL" : key==' ' ? "Space" : String.valueOf(key));
+				button.setOnClickListener(new View.OnClickListener() {
+					@Override public void onClick(View v) {
+						if (key=='<') query = query.substring(0,Math.max(0,query.length()-1));
+						else if (query.length()<40) query += key;
+						display();
+						v.requestFocus();
+					}
+				});
+				android.widget.LinearLayout.LayoutParams lp = new android.widget.LinearLayout.LayoutParams(
+						0,org.cosinus.launchertv.Utils.getPixelFromDp(this,50),1);
+				lp.setMargins(gap,gap,gap,gap);
+				line.addView(button,lp);
+			}
+		}
+		final View first = ((android.view.ViewGroup)board.getChildAt(0)).getChildAt(0);
+		first.requestFocus();
+		first.post(() -> first.requestFocus());
+	}
+
+	private void display() {
+		if (mode==R.id.search) title.setText(getString(R.string.query_text,query));
+		if (catalog==null) return;
+		java.util.ArrayList<AppInfo> rows = new java.util.ArrayList<>();
+		if (mode==R.id.recent) {
+			for (String id : org.cosinus.launchertv.LaunchHistory.read(this))
+				for (AppInfo item : catalog) if (id.equals(item.getId())) rows.add(item);
+		} else {
+			for (AppInfo item : catalog)
+				if (item.getName().toUpperCase(java.util.Locale.ROOT).contains(query)) rows.add(item);
+		}
+		empty.setText(mode==R.id.recent ? R.string.no_history : R.string.no_results);
+		empty.setVisibility(rows.isEmpty() ? View.VISIBLE : View.GONE);
+		final View key = findViewById(R.id.keyboard).findFocus();
+		mListView.setAdapter(new ApplicationAdapter(this,R.layout.grid_item,rows.toArray(new AppInfo[0])));
+		if (key!=null) {
+			key.requestFocus();
+			key.post(() -> key.requestFocus());
+		}
+	}
 	private AlertDialog mFolderDialog;
 	private LoadTask mApplicationLoader;
 
@@ -125,6 +185,11 @@ public class ApplicationList extends Activity implements AdapterView.OnItemClick
 			getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LOW_PROFILE);
 		}
 		mListView = (AbsListView) findViewById(R.id.list);
+		mode = intent.getIntExtra("mode",0);
+		title = (android.widget.TextView)findViewById(R.id.library_title);
+		empty = (android.widget.TextView)findViewById(R.id.loading_apps);
+		if (mode==R.id.search) keyboard();
+		if (mode==R.id.recent) title.setText(R.string.history_title);
 		mApplicationLoader = new LoadTask(this, intent.getBooleanExtra(EXCLUDE_FOLDERS, false), intent.getBooleanExtra(CREATE_FOLDER, false));
 		mApplicationLoader.execute();
 
@@ -156,6 +221,11 @@ public class ApplicationList extends Activity implements AdapterView.OnItemClick
 		View loading = findViewById(R.id.loading_apps);
 		if (loading != null) loading.setVisibility(View.GONE);
 		getListView().setOnItemClickListener(this);
+		if (mode==R.id.search || mode==R.id.recent) {
+			catalog=apps;
+			display();
+			return;
+		}
 		getListView().setAdapter(new ApplicationAdapter(this,
 				mViewType == VIEW_LIST ? R.layout.list_item : R.layout.grid_item, apps));
 	}

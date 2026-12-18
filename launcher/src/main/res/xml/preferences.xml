@@ -17,7 +17,13 @@
 
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
 	<PreferenceCategory android:title="@string/app_name">
+        <ListPreference android:key="glass_quality" android:title="@string/glass_quality"
+            android:defaultValue="balanced" android:entries="@array/quality_labels"
+            android:entryValues="@array/quality_values" android:summary="%s"/>
         <CheckBoxPreference android:key="reduce_motion" android:title="@string/reduce_motion" android:defaultValue="false"/>
+        <CheckBoxPreference android:key="idle_clock" android:title="@string/saver" android:defaultValue="false"/>
+        <ListPreference android:key="weather_city" android:title="@string/weather" android:summary="@string/weather_note" android:entries="@array/cities" android:entryValues="@array/cities" android:defaultValue="Off"/>
+        <ListPreference android:key="dim" android:title="@string/photo_dim" android:entries="@array/dimming" android:entryValues="@array/dimming" android:defaultValue="0%" android:summary="%s"/>
         <CheckBoxPreference android:key="twilight" android:title="@string/twilight" android:summary="@string/twilight_hint" android:defaultValue="true"/>
 		<CheckBoxPreference
 			android:defaultValue="false"

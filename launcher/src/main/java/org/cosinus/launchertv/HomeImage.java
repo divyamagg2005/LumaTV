@@ -37,12 +37,14 @@ import java.lang.ref.WeakReference;
 public class HomeImage {
 	private static final int MAX_SIZE = 32 * 1024 * 1024;
 	private final ImageView mView;
+	private final GlassRenderer renderer;
 	private final File mFile;
 	private LoadTask mTask;
 	private Bitmap mImage;
 	private long mModified;
 
-	public HomeImage(ImageView view) {
+	public HomeImage(ImageView view, GlassRenderer glass) {
+		renderer = glass;
 		mView = view;
 		mFile = getFile(view.getContext());
 	}
@@ -50,6 +52,8 @@ public class HomeImage {
 	public static File getFile(Context context) {
 		return (new File(context.getFilesDir(), "home_image"));
 	}
+
+	Bitmap bitmap() { return mImage; }
 
 	public void show(boolean visible, boolean fit) {
 		mView.setScaleType(fit ? ImageView.ScaleType.FIT_CENTER : ImageView.ScaleType.CENTER_CROP);
@@ -115,9 +119,10 @@ public class HomeImage {
 		if (options.outWidth <= 0 || options.outHeight <= 0)
 			throw new IOException("Invalid image dimensions");
 		// Limiter aussi la mémoire sur les anciennes box à petit tas Java.
-		long pixels = Math.min(2048L * 2048L, Runtime.getRuntime().maxMemory() / 32L);
+		long pixels = Math.min(1280L * 960L, Runtime.getRuntime().maxMemory() / 32L);
 		options.inSampleSize = 1;
-		while ((long) options.outWidth / options.inSampleSize * (options.outHeight / options.inSampleSize) > pixels)
+		while ((long) options.outWidth * options.outHeight / options.inSampleSize / options.inSampleSize > pixels
+				|| Math.max(options.outWidth,options.outHeight)/options.inSampleSize > 2048)
 			options.inSampleSize *= 2;
 		options.inJustDecodeBounds = false;
 		Bitmap image = BitmapFactory.decodeFile(file.getPath(), options);
@@ -184,6 +189,7 @@ public class HomeImage {
 			if (image != null) {
 				owner.mView.setImageBitmap(image);
 				owner.mView.setVisibility(View.VISIBLE);
+				owner.renderer.refresh();
 			}
 		}
 

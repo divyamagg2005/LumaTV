@@ -50,6 +50,8 @@ import org.cosinus.launchertv.Protection;
 import org.cosinus.launchertv.activities.Folder;
 // LumaTV package resolution
 import org.cosinus.launchertv.AppCatalog;
+import org.cosinus.launchertv.GlassRenderer;
+import org.cosinus.launchertv.GlassSurface;
 import org.cosinus.launchertv.Utils;
 import org.cosinus.launchertv.activities.AddShortcut;
 import org.cosinus.launchertv.activities.ApplicationList;
@@ -109,27 +111,34 @@ public class ApplicationFragment extends Fragment implements View.OnClickListene
 	private LinearLayout mBatteryLayout;
 	private LinearLayout mContainer;
 	private boolean returnToLibraryButton;
+	private int origin = R.id.application_grid;
 
 	// A selected external app can cover Launcher before its window regains focus.
 	public void restoreLibraryFocus() {
 		if (returnToLibraryButton && mGridView != null) {
 			returnToLibraryButton = false;
-			mGridView.requestFocus();
+			View button = getView().findViewById(origin);
+			if (button != null) button.requestFocus();
 		}
+	}
+
+	private GlassRenderer glass() {
+		return ((org.cosinus.launchertv.Launcher)getActivity()).glass();
 	}
 
 	private void bindMotion(View view) {
 		view.setOnFocusChangeListener(new View.OnFocusChangeListener() {
 			@Override public void onFocusChange(View tile, boolean focused) {
-				boolean reduce = android.preference.PreferenceManager.getDefaultSharedPreferences(tile.getContext())
-						.getBoolean("reduce_motion", false);
+				if (!isAdded()) return;
+				boolean reduce = !glass().motion();
+				if (focused && !reduce) glass().probe();
 				float scale = focused && !reduce ? tile.getResources().getInteger(R.integer.focus_percent)/100f : 1f;
 				tile.animate().cancel();
 				if (reduce) {
 					tile.setScaleX(1f);
 					tile.setScaleY(1f);
 				} else {
-					tile.animate().scaleX(scale).scaleY(scale).setDuration(tile.getResources().getInteger(R.integer.focus_ms));
+					tile.animate().setInterpolator(new android.view.animation.DecelerateInterpolator()).scaleX(scale).scaleY(scale).setDuration(tile.getResources().getInteger(R.integer.focus_ms));
 				}
 			}
 		});
@@ -169,6 +178,7 @@ public class ApplicationFragment extends Fragment implements View.OnClickListene
 
 		mSetup = new Setup(getContext());
 		mContainer = (LinearLayout) view.findViewById(R.id.container);
+		glass().attach(mContainer, view.findViewById(R.id.status_glass));
 		mSettings = view.findViewById(R.id.settings);
 		mGridView = view.findViewById(R.id.application_grid);
 		mIp = (TextView) view.findViewById(R.id.ip_address);
@@ -188,6 +198,15 @@ public class ApplicationFragment extends Fragment implements View.OnClickListene
 		bindMotion(mSettings);
 		bindMotion(mGridView);
 		mGridView.setOnClickListener(this);
+		int[] actions = {R.id.search, R.id.recent, R.id.controls, R.id.application_grid, R.id.settings};
+		for (int i=0; i<actions.length; i++) {
+			View action = view.findViewById(actions[i]);
+			action.setOnClickListener(this);
+			bindMotion(action);
+			action.setNextFocusLeftId(actions[(i+actions.length-1)%actions.length]);
+			action.setNextFocusRightId(actions[(i+1)%actions.length]);
+			action.setNextFocusUpId(actions[i]);
+		}
 
 		createApplications();
 
@@ -323,7 +342,9 @@ public class ApplicationFragment extends Fragment implements View.OnClickListene
 			}
 		}
 
-		mGridView.setNextFocusLeftId(R.id.settings);
+		for (int id : new int[]{R.id.search, R.id.recent, R.id.controls})
+			((View)mContainer.getParent()).findViewById(id).setNextFocusDownId(mApplications[0][0].getId());
+		mGridView.setNextFocusLeftId(R.id.controls);
 		mGridView.setNextFocusRightId(R.id.settings);
 		mGridView.setNextFocusUpId(R.id.application_grid);
 		mGridView.setNextFocusDownId(mApplications[0][0].getId());
@@ -333,7 +354,7 @@ public class ApplicationFragment extends Fragment implements View.OnClickListene
 		mIp.setNextFocusUpId(mApplications[mGridY - 1][0].getId());
 		mIp.setNextFocusDownId(R.id.application_grid);
 		mSettings.setNextFocusLeftId(R.id.application_grid);
-		mSettings.setNextFocusRightId(R.id.application_grid);
+		mSettings.setNextFocusRightId(R.id.search);
 		mSettings.setNextFocusUpId(R.id.settings);
 		mSettings.setNextFocusDownId(mApplications[0][mGridX - 1].getId());
 	}
@@ -469,6 +490,12 @@ public class ApplicationFragment extends Fragment implements View.OnClickListene
 	public void onResume() {
 		super.onResume();
 		updatePreferences();
+		View current = getView().findFocus();
+		if (current != null && !glass().motion()) {
+			current.animate().cancel();
+			current.setScaleX(1);
+			current.setScaleY(1);
+		}
 		getView().findViewById(R.id.edit_hint).setVisibility(mSetup.iconsLocked() ? View.INVISIBLE : View.VISIBLE);
 
 		if (mSetup.showIp() || mSetup.showNetwork())
@@ -509,6 +536,7 @@ public class ApplicationFragment extends Fragment implements View.OnClickListene
 
 	@Override
 	public void onDestroyView() {
+		glass().detach();
 		if (mNetwork != null)
 			mNetwork.stop();
 		mNetwork = null;
@@ -516,6 +544,11 @@ public class ApplicationFragment extends Fragment implements View.OnClickListene
 		mNetworkIcon = null;
 		mBatteryLayout = null;
 		super.onDestroyView();
+	}
+
+	public void showClock(boolean visible) {
+		mHandler.removeCallbacks(mTimerTick);
+		if (visible && isResumed()) setClock();
 	}
 
 	private void setClock() {
@@ -553,7 +586,10 @@ public class ApplicationFragment extends Fragment implements View.OnClickListene
 		int id = v.getId();
 		if (id == R.id.ip_address) {
 			mNetwork.showDetails();
-		} else if (id == R.id.application_grid) {
+		} else if (id == R.id.controls) {
+			startActivityForResult(new Intent(getActivity(), org.cosinus.launchertv.activities.ControlCentre.class), 0x31);
+		} else if (id == R.id.search || id == R.id.recent || id == R.id.application_grid) {
+			origin = id;
 			openApplicationList(ApplicationList.VIEW_GRID, 0, false, REQUEST_CODE_APPLICATION_START);
 		} else if (id == R.id.settings) {
 			startActivity(new Intent(getContext(), Preferences.class));
@@ -567,7 +603,7 @@ public class ApplicationFragment extends Fragment implements View.OnClickListene
 			openApplication(tile);
 			return;
 		}
-		new android.app.AlertDialog.Builder(getActivity()).setTitle(tile.getName())
+		android.app.AlertDialog menu = new android.app.AlertDialog.Builder(getActivity()).setTitle(tile.getName())
 				.setItems(new String[]{getString(R.string.change_tile), getString(R.string.move_left),
 						getString(R.string.move_right)}, new android.content.DialogInterface.OnClickListener() {
 					@Override public void onClick(android.content.DialogInterface dialog, int which) {
@@ -584,6 +620,7 @@ public class ApplicationFragment extends Fragment implements View.OnClickListene
 						mApplications[to/mGridX][to%mGridX].requestFocus();
 					}
 				}).show();
+		GlassRenderer.panel(menu.getWindow().getDecorView(), GlassSurface.Kind.MENU);
 	}
 
 	private void openApplication(ApplicationView v) {
@@ -631,6 +668,7 @@ public class ApplicationFragment extends Fragment implements View.OnClickListene
 			}
 			Toast.makeText(getActivity(), name, Toast.LENGTH_SHORT).show();
 			startActivity(startApp);
+			org.cosinus.launchertv.LaunchHistory.record(getActivity(), appId);
 		} catch (Exception e) {
 			String message = Shortcuts.isShortcut(appId) ? getString(R.string.application_unavailable, name) : name + " : " + e.getMessage();
 			Toast.makeText(getActivity(), message, Toast.LENGTH_LONG).show();
@@ -643,6 +681,8 @@ public class ApplicationFragment extends Fragment implements View.OnClickListene
 		intent.putExtra(ApplicationList.VIEW_TYPE, viewType);
 		intent.putExtra(ApplicationList.SHOW_DELETE, showDelete);
 		intent.putExtra(ApplicationList.CREATE_FOLDER, requestCode == REQUEST_CODE_APPLICATION_LIST);
+		if (requestCode == REQUEST_CODE_APPLICATION_START)
+			intent.putExtra("mode", origin);
 		startActivityForResult(intent, requestCode);
 	}
 
@@ -651,6 +691,10 @@ public class ApplicationFragment extends Fragment implements View.OnClickListene
 	public void onActivityResult(int requestCode, int resultCode, Intent intent) {
 		super.onActivityResult(requestCode, resultCode, intent);
 		switch (requestCode) {
+			case 0x31:
+				if (resultCode == Activity.RESULT_OK)
+					((org.cosinus.launchertv.Launcher)getActivity()).previewClock();
+				break;
 			case REQUEST_CODE_UNLOCK:
 				if (resultCode == Activity.RESULT_OK && intent != null) {
 					String id = intent.getStringExtra(ApplicationList.APP_ID);

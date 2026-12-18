@@ -41,6 +41,8 @@ public final class AppCatalog {
 
 	public static List<AppInfo> loadApplications(Context context, boolean includeHidden) {
 		PackageManager packageManager = context.getPackageManager();
+		boolean debug = (context.getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0;
+		long start = debug ? android.os.Debug.getNativeHeapAllocatedSize() : 0;
 
 		Intent mainIntent = new Intent(Intent.ACTION_MAIN, null);
 		mainIntent.addCategory(Intent.CATEGORY_HOME);
@@ -64,16 +66,22 @@ public final class AppCatalog {
 		Set<String> knownPackages = new HashSet<>();
 		List<AppInfo> entries = new ArrayList<>();
 
+		long queried = debug ? android.os.Debug.getNativeHeapAllocatedSize() : 0;
+		long high = queried;
 		if (intentActivities != null) {
 			for (ResolveInfo resolveInfo : intentActivities) {
 				if (!context.getPackageName().equals(resolveInfo.activityInfo.packageName) &&
 					!knownPackages.contains(resolveInfo.activityInfo.packageName)) {
 					entries.add(new AppInfo(packageManager, resolveInfo));
+					if (debug) high = Math.max(high,android.os.Debug.getNativeHeapAllocatedSize());
 					knownPackages.add(resolveInfo.activityInfo.packageName);
 				}
 			}
 		}
 
+		if (debug) android.util.Log.i("LumaTV", "catalog native KiB start=" + start/1024
+				+ " queried=" + queried/1024 + " iconLabelHigh=" + high/1024
+				+ " end=" + android.os.Debug.getNativeHeapAllocatedSize()/1024);
 		entries.addAll(new Shortcuts(context).load());
 		entries.addAll(new Folders(context).load());
 		if (!includeHidden) {

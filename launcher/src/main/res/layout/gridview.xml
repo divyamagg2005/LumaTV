@@ -21,9 +21,10 @@
 			  android:layout_height="match_parent"
 			  android:orientation="vertical"
 			  android:background="@color/night" android:paddingLeft="@dimen/activity_horizontal_margin" android:paddingRight="@dimen/activity_horizontal_margin" android:paddingTop="@dimen/safe_y" android:paddingBottom="@dimen/safe_y">
-    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/applications" android:textSize="34sp" android:textColor="#FFFFFF" android:layout_marginBottom="@dimen/gap"/>
+    <TextView android:id="@+id/library_title" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/applications" android:textSize="34sp" android:textColor="#FFFFFF" android:layout_marginBottom="@dimen/gap"/>
 
-	<TextView android:id="@+id/loading_apps" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/loading_apps" android:textColor="@color/ice" android:textSize="@dimen/tile_label"/>
+	<LinearLayout android:id="@+id/keyboard" android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content" android:visibility="gone"/>
+    <TextView android:id="@+id/loading_apps" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/loading_apps" android:textColor="@color/ice" android:textSize="@dimen/tile_label"/>
     <GridView
 		android:id="@+id/list"
 		android:layout_width="match_parent"

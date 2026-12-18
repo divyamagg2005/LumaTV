@@ -163,6 +163,7 @@ public class Folder extends Activity implements View.OnClickListener, AdapterVie
 				if (intent == null)
 					throw new android.content.ActivityNotFoundException();
 				startActivity(intent);
+				org.cosinus.launchertv.LaunchHistory.record(this, id);
 			}
 		} catch (Exception e) {
 			Toast.makeText(this, getString(R.string.application_unavailable, name), Toast.LENGTH_LONG).show();

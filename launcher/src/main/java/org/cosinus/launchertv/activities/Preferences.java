@@ -97,6 +97,24 @@ public class Preferences extends PreferenceActivity {
 		if (!prefs.contains("twilight"))
 			prefs.edit().putBoolean("twilight", setup.twilight()).apply();
 		addPreferencesFromResource(R.xml.preferences);
+		if (getIntent().hasExtra("section")) {
+			final String section=getIntent().getStringExtra("section");
+			getListView().post(new Runnable() {
+				@Override public void run() {
+					for (int i=0; i<getListView().getCount(); i++) {
+						Object pref=getListView().getItemAtPosition(i);
+						if (pref instanceof Preference && section.equals(((Preference)pref).getKey())) {
+							getListView().setSelection(i);
+							break;
+						}
+					}
+				}
+			});
+		}
+		org.cosinus.launchertv.GlassRenderer.panel(getListView(), org.cosinus.launchertv.GlassSurface.Kind.PANEL);
+		int edge = getResources().getDimensionPixelSize(R.dimen.activity_horizontal_margin);
+		getListView().setPadding(edge, 12, edge, 12);
+		getListView().setCacheColorHint(android.graphics.Color.TRANSPARENT);
 
 		findPreference("preference_protection").setOnPreferenceClickListener(new Preference.OnPreferenceClickListener() {
 			@Override
@@ -110,7 +128,7 @@ public class Preferences extends PreferenceActivity {
 			@Override
 			public boolean onPreferenceClick(Preference preference) {
 				try {
-					startActivityForResult(new Intent(Intent.ACTION_GET_CONTENT).setType("image/*").addCategory(Intent.CATEGORY_OPENABLE), REQUEST_IMAGE);
+					startActivityForResult(new Intent(Build.VERSION.SDK_INT>=19 ? Intent.ACTION_OPEN_DOCUMENT : Intent.ACTION_GET_CONTENT).setType("image/*").addCategory(Intent.CATEGORY_OPENABLE), REQUEST_IMAGE);
 				} catch (ActivityNotFoundException | SecurityException e) {
 					Toast.makeText(Preferences.this, R.string.image_picker_unavailable, Toast.LENGTH_LONG).show();
 				}
@@ -359,6 +377,7 @@ public class Preferences extends PreferenceActivity {
 		findPreference("preference_choose_image").setEnabled(true);
 		boolean success = file != null && file.renameTo(HomeImage.getFile(this));
 		if (success) {
+			((CheckBoxPreference)findPreference(PREFERENCE_SHOW_WALLPAPER)).setChecked(true);
 			PreferenceManager.getDefaultSharedPreferences(this).edit().putBoolean(PREFERENCE_HOME_IMAGE, true).apply();
 			CheckBoxPreference preference = (CheckBoxPreference) findPreference(PREFERENCE_HOME_IMAGE);
 			preference.setEnabled(true);

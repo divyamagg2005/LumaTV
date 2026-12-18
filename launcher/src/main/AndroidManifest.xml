@@ -45,7 +45,9 @@
 		android:name="android.permission.SET_WALLPAPER"/>
 	<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
 
-	<queries>
+	<uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>
+    <queries>
 		<intent>
 			<action android:name="android.intent.action.MAIN"/>
 			<category android:name="android.intent.category.LAUNCHER"/>
@@ -81,7 +83,8 @@
 		</activity>
 		<activity android:name=".activities.ApplicationList"/>
 		<activity android:name=".activities.Folder"/>
-		<activity android:name=".activities.Preferences"/>
+		<activity android:name=".activities.ControlCentre" android:exported="false"/>
+        <activity android:name=".activities.Preferences"/>
 		<activity android:name=".activities.Unlock"/>
 		<activity android:name=".activities.ProtectionSettings"/>
 		<activity
