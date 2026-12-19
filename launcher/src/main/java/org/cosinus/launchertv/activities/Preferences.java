@@ -97,6 +97,10 @@ public class Preferences extends PreferenceActivity {
 		if (!prefs.contains("twilight"))
 			prefs.edit().putBoolean("twilight", setup.twilight()).apply();
 		addPreferencesFromResource(R.xml.preferences);
+		findPreference("remote_panel").setOnPreferenceClickListener(p->{
+			startActivity(new android.content.Intent(this,org.cosinus.launchertv.remote.RemoteSettings.class));
+			return true;
+		});
 		if (getIntent().hasExtra("section")) {
 			final String section=getIntent().getStringExtra("section");
 			getListView().post(new Runnable() {

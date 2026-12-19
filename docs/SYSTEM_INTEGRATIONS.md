@@ -38,3 +38,8 @@ Use [Controls → TV sources](screens/hdmi-controls.png), highlight [HDMI 1](scr
 On 19 December 2026 the installed release opened the picker from Controls and selecting HDMI 1 resumed TvSettingActivity at 12:05:35. Source index 3 reported HDMI 1 connected with stable signal. Watch current input independently restored the same foreground activity and signal at 12:06:44. Production remained preferred HOME. APK v1/v2 verified, release lint 0 errors and 12 warnings. Recovery copy SHA-256 B82B4CE980131D08478A67DFD8875D71F64BBA88C6CD7B03D907D3D8A262A837.
 
 The interim 1.0.1 two-activity approach was superseded. A CVTE hotkey timeout crashed while reading an unfocused row at InputSourceActivity.java:302. The final test used explicit selection and OK. The OEM timeout code is unchanged. Avoid waiting for automatic selection, especially when no row is highlighted.
+
+
+## Version 1.1.1
+
+The previous direct hotkey picker crashed again in its delayed save callback on this firmware. Both Control Centre and Luma Remote now use InspireMainActivity and its Source card. Watch current input still opens TvSettingActivity. The physical remote's own source button remains manufacturer-controlled. No direct port selection commands or firmware changes.

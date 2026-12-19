@@ -155,6 +155,7 @@ public class Launcher extends FragmentActivity {
 		// LumaTV measures activity creation through first window focus.
 		if (BuildConfig.DEBUG) started = android.os.SystemClock.uptimeMillis();
 		super.onCreate(savedInstanceState);
+		org.cosinus.launchertv.remote.RemoteService.startEnabled(this);
 
 		new Setup(this).initializeApplications();
 

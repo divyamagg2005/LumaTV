@@ -1,0 +1,9 @@
+# Remote architecture • 1.1.1
+
+RemoteService is an opt-in, unexported KitKat service. A private IPv4 address on wlan or eth is selected and each peer must be private and in the interface prefix. Start triggers include launcher creation, BOOT_COMPLETED and MY_PACKAGE_REPLACED. Connectivity broadcasts, rebind and retry handle loss and occupied ports. No hardcoded address in assets.
+
+Wire serves a small HTTP and masked WebSocket subset. The listener bounds peer workers to eight and WebSockets to four with read deadlines. Access is unauthenticated on the trusted subnet. Require exact Host and WebSocket Origin. Reject foreign Origin and omit CORS. Data requests require a non-simple header. None of these checks identify a LAN user. The browser discards obsolete credentials and the service clears old credential hashes on startup. No PIN or signing secrets enter the protocol.
+
+After admission the serial input executor checks age and connection identity. Two queued actions maximum. AudioManager runs separately so slow KitKat commands cannot block volume. Pending commands expire after 450 ms, swipes after 160 ms. A dispatched operation cannot be recalled. A focused Activity is referenced weakly while resumed. The UI thread rechecks ownership, dispatches through Android and resolves unhandled directional focus through focusSearch. Unfocused windows fall back once to LocalInput. No retry after uncertain dispatch.
+
+HOME uses the standard Android HOME intent. Source access uses the verified Inspire source card, avoiding the crashing hotkey picker. No direct HDMI commands. No raw command, caller-supplied intent or unrestricted shell. See [input engine](REMOTE_INPUT_ENGINE.md) and [performance](REMOTE_OPTIMIZATION_REPORT.md).

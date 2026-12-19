@@ -17,6 +17,7 @@
 
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
 	<PreferenceCategory android:title="@string/app_name">
+        <Preference android:key="remote_panel" android:title="Luma Remote"/>
         <ListPreference android:key="glass_quality" android:title="@string/glass_quality"
             android:defaultValue="balanced" android:entries="@array/quality_labels"
             android:entryValues="@array/quality_values" android:summary="%s"/>

@@ -45,7 +45,8 @@
 		android:name="android.permission.SET_WALLPAPER"/>
 	<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
 
-	<uses-permission android:name="android.permission.INTERNET"/>
+	<uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+    <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>
     <queries>
 		<intent>
@@ -101,6 +102,14 @@
 				<action android:name="com.android.launcher.action.INSTALL_SHORTCUT"/>
 			</intent-filter>
 		</receiver>
-	</application>
+	    <activity android:name=".remote.RemoteSettings" android:exported="false"/>
+        <receiver android:name=".remote.RemoteBoot" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED"/>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+            </intent-filter>
+        </receiver>
+        <service android:name=".remote.RemoteService" android:exported="false"/>
+    </application>
 
 </manifest>

@@ -1,0 +1,3 @@
+# 09C • browser validation
+
+Chrome on Windows loaded assets from the physical debug server. tools/remote-ui.cjs passed pairing, five destinations, app icons, persisted login after reload and self-revocation. Screenshots in screens/remote-*.png cover 390×844, 320×568, landscape and desktop. The desktop capture now waits for decoded favorite icons. Small portrait requires scrolling for volume. Browser viewport simulation leaves physical Safari, haptics and phone keyboard behavior pending. Text commands remain gated for 09D.

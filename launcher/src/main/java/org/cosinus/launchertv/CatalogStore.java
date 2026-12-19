@@ -41,6 +41,7 @@ public final class CatalogStore extends Application {
 
     @Override public void onCreate() {
         super.onCreate();
+        registerActivityLifecycleCallbacks(new org.cosinus.launchertv.remote.Foreground());
         IntentFilter filter = new IntentFilter(Intent.ACTION_PACKAGE_ADDED);
         filter.addAction(Intent.ACTION_PACKAGE_CHANGED);
         filter.addAction(Intent.ACTION_PACKAGE_REPLACED);
@@ -82,7 +83,7 @@ public final class CatalogStore extends Application {
         if (packages.get(item.getId()) == item) icons.put(item,bitmap);
     }
 
-    static List<AppInfo> snapshot(Context context) {
+    public static List<AppInfo> snapshot(Context context) {
         for (;;) {
             int token;
             String[] refresh;

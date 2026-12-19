@@ -1,0 +1,38 @@
+{"seconds":4,"i":0,"mem":["  Native Heap      729      684        0        0     2284     1728        3\r\r","  Dalvik Heap     1013      816        0        0     4064     3177      887\r\r","        TOTAL     4312     2496      940        0     6348     4905      890\r\r"],"focus":"  mCurrentFocus=Window{4248c7a0 u0 com.lumatv.launcher/org.cosinus.launchertv.Launcher}\r\r","threads":"15","sockets":1,"pid":"3093"}
+{"seconds":16,"i":0,"calls":[["auth",655,655],["input.key",219,1523],["input.key",136,1302],["television.source",160,262],["input.key",195,1948]]}
+{"seconds":70,"i":1,"calls":[["auth",33,33],["input.key",15,1152],["input.key",23,1068],["television.source",13,31],["input.key",18,1329]]}
+{"seconds":130,"i":2,"calls":[["auth",31,31],["input.key",14,1170],["input.key",21,1235],["television.source",21,36],["input.key",17,1492]]}
+{"seconds":189,"i":3,"calls":[["auth",19,19],["input.key",8,1084],["input.key",13,1113],["television.source",11,26],["input.key",15,1217]]}
+{"seconds":250,"i":4,"calls":[["auth",20,21],["input.key",7,1168],["input.key",9,1180],["television.source",11,30],["input.key",6,1184]]}
+{"seconds":304,"i":5,"mem":["  Native Heap      898      856        0        0     2284     1685      210\r\r","  Dalvik Heap     1086      892        0        0     4076     2952     1124\r\r","        TOTAL     4845     2864     1100        0     6360     4637     1334\r\r"],"focus":"  mCurrentFocus=Window{4248c7a0 u0 com.lumatv.launcher/org.cosinus.launchertv.Launcher}\r\r","threads":"14","sockets":1,"pid":"3093"}
+{"seconds":314,"i":5,"calls":[["auth",30,30],["input.key",6,1127],["input.key",13,1141],["television.source",8,25],["input.key",11,1473]]}
+{"seconds":370,"i":6,"calls":[["auth",26,26],["input.key",12,1150],["input.key",7,1172],["television.source",8,26],["input.key",10,1424]]}
+{"seconds":429,"i":7,"calls":[["auth",21,21],["input.key",8,1117],["input.key",6,1137],["television.source",15,28],["input.key",6,1182]]}
+{"seconds":490,"i":8,"calls":[["auth",42,42],["input.key",81,1244],["input.key",14,1131],["television.source",16,29],["input.key",7,1603]]}
+{"seconds":549,"i":9,"calls":[["auth",25,25],["input.key",7,1115],["input.key",6,1187],["television.source",10,22],["input.key",11,1172]]}
+{"seconds":604,"i":10,"mem":["  Native Heap      854      812        0        0     2284     1741      158\r\r","  Dalvik Heap     1062      868        0        0     4048     3047     1001\r\r","        TOTAL     4817     2836     1100        0     6332     4788     1159\r\r"],"focus":"  mCurrentFocus=Window{4248c7a0 u0 com.lumatv.launcher/org.cosinus.launchertv.Launcher}\r\r","threads":"15","sockets":1,"pid":"3093"}
+{"seconds":614,"i":10,"calls":[["auth",24,24],["input.key",6,1131],["input.key",7,1093],["television.source",10,24],["input.key",6,1257]]}
+{"seconds":669,"i":11,"calls":[["auth",21,21],["input.key",7,1142],["input.key",12,1105],["television.source",7,22],["input.key",6,1247]]}
+{"seconds":730,"i":12,"calls":[["auth",20,20],["input.key",6,1136],["input.key",7,1140],["television.source",9,25],["input.key",27,1321]]}
+{"seconds":789,"i":13,"calls":[["auth",20,20],["input.key",7,1090],["input.key",11,1054],["television.source",7,22],["input.key",5,1232]]}
+{"seconds":850,"i":14,"calls":[["auth",22,22],["input.key",28,1175],["input.key",6,1183],["television.source",7,25],["input.key",6,1189]]}
+{"seconds":904,"i":15,"mem":["  Native Heap      874      832        0        0     2284     1798      105\r\r","  Dalvik Heap     1082      888        0        0     4072     3168      904\r\r","        TOTAL     4870     2888     1100        0     6356     4966     1009\r\r"],"focus":"  mCurrentFocus=Window{4248c7a0 u0 com.lumatv.launcher/org.cosinus.launchertv.Launcher}\r\r","threads":"15","sockets":1,"pid":"3093"}
+{"seconds":914,"i":15,"calls":[["auth",19,19],["input.key",6,1148],["input.key",8,1025],["television.source",8,24],["input.key",5,1274]]}
+{"seconds":970,"i":16,"calls":[["auth",19,19],["input.key",15,1140],["input.key",7,1173],["television.source",10,35],["input.key",13,1321]]}
+{"seconds":1029,"i":17,"calls":[["auth",20,20],["input.key",13,1047],["input.key",7,1092],["television.source",9,24],["input.key",5,1211]]}
+{"seconds":1090,"i":18,"calls":[["auth",21,21],["input.key",10,1094],["input.key",11,1180],["television.source",22,36],["input.key",7,1290]]}
+{"seconds":1150,"i":19,"calls":[["auth",31,31],["input.key",10,1125],["input.key",6,1157],["television.source",7,21],["input.key",8,1351]]}
+{"seconds":1204,"i":20,"mem":["  Native Heap      902      860        0        0     2284     1837       74\r\r","  Dalvik Heap     1086      892        0        0     4088     3258      830\r\r","        TOTAL     4926     2940     1104        0     6372     5095      904\r\r"],"focus":"  mCurrentFocus=Window{4248c7a0 u0 com.lumatv.launcher/org.cosinus.launchertv.Launcher}\r\r","threads":"15","sockets":1,"pid":"3093"}
+{"seconds":1214,"i":20,"calls":[["auth",25,25],["input.key",6,1140],["input.key",5,1064],["television.source",7,24],["input.key",6,1232]]}
+{"seconds":1270,"i":21,"calls":[["auth",19,19],["input.key",7,1181],["input.key",6,1112],["television.source",6,22],["input.key",10,1290]]}
+{"seconds":1330,"i":22,"calls":[["auth",19,19],["input.key",11,1172],["input.key",7,1105],["television.source",8,22],["input.key",6,1251]]}
+{"seconds":1390,"i":23,"calls":[["auth",22,22],["input.key",7,1168],["input.key",6,1149],["television.source",7,32],["input.key",8,1285]]}
+{"seconds":1450,"i":24,"calls":[["auth",21,21],["input.key",6,1149],["input.key",6,1174],["television.source",10,25],["input.key",7,1399]]}
+{"seconds":1504,"i":25,"mem":["  Native Heap      914      872        0        0     2284     1691      220\r\r","  Dalvik Heap     1106      912        0        0     4088     2956     1132\r\r","        TOTAL     4966     2980     1104        0     6372     4647     1352\r\r"],"focus":"  mCurrentFocus=Window{4248c7a0 u0 com.lumatv.launcher/org.cosinus.launchertv.Launcher}\r\r","threads":"15","sockets":1,"pid":"3093"}
+{"seconds":1514,"i":25,"calls":[["auth",28,28],["input.key",17,1140],["input.key",86,1110],["television.source",16,28],["input.key",25,1203]]}
+{"seconds":1570,"i":26,"calls":[["auth",42,42],["input.key",32,1169],["input.key",16,1053],["television.source",18,33],["input.key",17,2034]]}
+{"seconds":1630,"i":27,"calls":[["auth",21,21],["input.key",7,1132],["input.key",8,1151],["television.source",17,33],["input.key",8,1232]]}
+{"seconds":1690,"i":28,"calls":[["auth",19,19],["input.key",7,1122],["input.key",10,1204],["television.source",23,40],["input.key",16,1390]]}
+{"seconds":1749,"i":29,"calls":[["auth",21,21],["input.key",7,1128],["input.key",7,1127],["television.source",9,27],["input.key",5,1240]]}
+{"seconds":1804,"i":30,"mem":["  Native Heap      898      856        0        0     2284     1746      165\r\r","  Dalvik Heap     1094      900        0        0     4092     3065     1027\r\r","        TOTAL     4950     2964     1104        0     6376     4811     1192\r\r"],"focus":"  mCurrentFocus=Window{4248c7a0 u0 com.lumatv.launcher/org.cosinus.launchertv.Launcher}\r\r","threads":"15","sockets":1,"pid":"3093"}
+{"seconds":1806,"complete":true,"durationMs":1804566}

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101932">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Luma Remote">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icon192.png">
+<title>Luma Remote</title>
+<link rel="stylesheet" href="remote.css">
+<script src="remote.js" defer></script>
+</head>
+<body>
+<div class="sky" aria-hidden="true">
+<svg viewBox="0 0 1440 620" preserveAspectRatio="xMidYMax slice">
+<defs>
+<linearGradient id="dusk" x2="0" y2="1"><stop stop-color="#111b39"/><stop offset=".42" stop-color="#424771"/><stop offset=".68" stop-color="#ae7180"/><stop offset=".81" stop-color="#fcad80"/><stop offset="1" stop-color="#51486d"/></linearGradient>
+<radialGradient id="haze"><stop stop-color="#ffd998" stop-opacity=".7"/><stop offset="1" stop-color="#ffa691" stop-opacity="0"/></radialGradient>
+</defs>
+<path fill="url(#dusk)" d="M0 0h1440v620H0z"/>
+<circle fill="url(#haze)" cx="1030" cy="431" r="240"/>
+<circle fill="#ffe2ad" cx="1030" cy="431" r="46"/>
+<path fill="#885775" d="M0 310L176 253 230 302 277 289 390 374 466 335 594 430 742 371 794 411 860 394 975 458 1034 467 1140 416 1170 425 1325 292 1440 359V620H0Z"/>
+<path fill="#483f67" d="M0 281L126 334 180 300 298 388 377 373 450 434 574 448 683 483 735 455 861 474 936 489H1094L1159 456 1280 440 1370 385 1440 366V620H0Z"/>
+<path fill="#b07989" d="M715 490h500v130H715z"/>
+<path stroke="#ffd0a0" opacity=".7" stroke-width="2" d="M991 492h77m-92 5h55m-27 6h82m-94 7h65m-49 8h78m-131 10h68"/>
+<path fill="#222e53" d="M0 418L126 383 240 408 301 391 447 475 580 481 693 515 782 502 916 528 746 554 1130 556 1080 531 1219 472 1320 489 1440 428V620H0Z"/>
+<path fill="#10182f" d="M0 425L250 501 367 493 440 523 528 507 774 571 1025 587 1246 528 1311 546 1440 498V620H0Z"/>
+</svg></div>
+<header><div class="brand"><span class="mark"></span>Luma Remote</div><span id="connection" role="status">Connecting</span></header>
+<div id="shell">
+<nav aria-label="Controls"></nav>
+<main id="workspace">
+<section id="remote">
+<div class="title"><h1>LumaTV</h1><button class="pill" data-target="picker" data-icon="input">Sources</button></div>
+<div class="pad">
+<button data-key="UP" data-icon="up" aria-label="Up"></button>
+<button data-key="LEFT" data-icon="left" aria-label="Left"></button>
+<button data-key="RIGHT" data-icon="right" aria-label="Right"></button>
+<button data-key="DOWN" data-icon="down" aria-label="Down"></button>
+<button data-key="OK" class="ok">OK</button></div>
+<div class="trio"><button data-key="BACK" data-icon="back" aria-label="Back"></button><button data-key="HOME" data-icon="home" aria-label="Home"></button><button data-key="MENU" data-icon="menu" aria-label="Menu"></button></div>
+<div class="sound"><div class="rocker"><button data-audio="down" data-icon="minus" aria-label="Volume down"></button><span><i data-icon="sound"></i><output class="level"></output></span><button data-audio="up" data-icon="plus" aria-label="Volume up"></button></div><button data-audio="mute" data-icon="mute" aria-label="Mute or restore"></button></div>
+</section>
+<section id="touch" hidden><h1>Touchpad</h1>
+<div id="surface" tabindex="0" role="group" aria-label="Swipe for directions, tap for OK"><i data-icon="touch"></i><strong>Swipe to navigate</strong><span>Tap to select</span></div>
+<div class="trio"><button data-key="BACK" data-icon="back" aria-label="Back"></button><button data-key="OK">OK</button><button data-key="HOME" data-icon="home" aria-label="Home"></button></div>
+<label id="coord" hidden><input type="checkbox" id="absolute"> Map pad to TV screen (tap or swipe)</label><label for="speed">Swipe sensitivity</label><input type="range" id="speed" min="1" max="5" value="3">
+<p>Moves TV focus. No mouse cursor or free scrolling.</p></section>
+<section id="keys" hidden><h1>Keyboard</h1><div class="sheet">
+<label for="text">Text for the TV</label>
+<textarea autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" id="text" rows="4" placeholder="Focus a TV field first. Never send passwords." maxlength="60"></textarea>
+<div class="split"><button id="clear">Clear</button><button id="send" class="primary">Send</button></div>
+<div class="split"><button data-key="BACKSPACE" data-icon="delete">Backspace</button><button data-key="ENTER">Enter</button></div>
+<p id="hint">Text input is unavailable on this TV.</p></div></section>
+<section id="apps" hidden><h1>Applications</h1><input type="search" placeholder="Search apps" aria-label="Search apps" id="search"><div id="results"></div></section>
+<section id="centre" hidden><h1>Control Centre</h1>
+<div class="sheet"><h2>Television</h2><p id="device"></p><div class="split"><button data-audio="down" aria-label="Volume down" data-icon="minus"></button><span>Volume <b class="level"></b></span><button data-audio="up" aria-label="Volume up" data-icon="plus"></button></div>
+<button data-audio="mute" data-icon="mute">Mute</button>
+<button data-target="picker" data-icon="input">TV sources</button>
+<button data-target="watch" data-icon="play">Watch current input</button>
+<button data-target="original" data-icon="home">Original launcher</button>
+<button data-target="settings" data-icon="gear">TV settings</button>
+<button data-target="wifi" data-icon="wifi">Network settings</button></div>
+<div class="sheet"><h2>Remote</h2>
+<label id="buzzRow"><input type="checkbox" id="buzz"> Touch feedback</label>
+<p>Channel, media, standby and wake controls are unavailable on this TV.</p>
+<p>Anyone on this LAN can control the TV. Disable the server in LumaTV settings when you finish.</p></div></section>
+</main>
+<aside><h2>Quick access</h2><div id="quick"></div><button data-target="watch" data-icon="play">Watch current input</button><button data-target="original" data-icon="home">Original launcher</button></aside>
+</div>
+<div id="notice" role="status" hidden></div>
+</body></html>

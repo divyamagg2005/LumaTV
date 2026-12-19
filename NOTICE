@@ -4,3 +4,4 @@ Copyright 2015-2017 The Apache Software Foundation
 This product includes software developed at
 The Apache Software Foundation (http://www.apache.org/).
 
+Luma Remote uses ZXing core 3.3.3, Copyright ZXing authors, Apache License 2.0. https://github.com/zxing/zxing

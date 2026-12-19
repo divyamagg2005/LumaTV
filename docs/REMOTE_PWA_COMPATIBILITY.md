@@ -1,0 +1,3 @@
+# Browser shortcuts
+
+Use Safari Share → Add to Home Screen → Add where available. See [Apple instructions](https://support.apple.com/guide/iphone/turn-a-website-into-an-app-iph42ab2f3a7/ios). Try Chrome's home-screen shortcut or a bookmark on Android. The manifest, theme, local icons and standalone preference are hints. A private HTTP IP does not meet the normal [secure installability requirements](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Making_PWAs_installable). No service worker, offline installation or encrypted transport promised. No changes to certificate trust. Safari and physical phone installation remain pending.

@@ -86,15 +86,8 @@ public final class ControlCentre extends Activity {
         Intent viewer=checked(new Intent(Intent.ACTION_MAIN).addCategory("android.intent.category.TV_HOME")
                 .setPackage("com.cvte.tv.setting").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                 "com.cvte.tv.setting.TvSettingActivity");
-        Intent picker=checked(new Intent("android.intent.action.INPUTSOURCE").setPackage("com.cvte.tv.hotkey"),
-                "com.cvte.tv.hotkey.InputSourceActivity");
-        // CVTE InputSourceActivity.onClickSource opens TV_HOME after OK only
-        // when invoked by a launcher. Let the picker handle Back normally.
-        if (picker!=null) {
-            if (viewer!=null) picker.putExtra("isFromLauncher",true);
-            externalButton("TV sources",picker);
-        }
-        external("Original TV launcher",new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+        // The CVTE hotkey picker crashes on idle. Use the OEM launcher's Source card.
+        external("TV sources · Original TV launcher",new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
                 .setPackage("com.cvte.tv.inspire.oversea"),"com.cvte.tv.inspire.oversea.InspireMainActivity");
         quality=button(right,"",v->{
             if (protectedSettings()) return;

@@ -14,3 +14,9 @@ See [installation](INSTALLATION.md) for manual preference restoration. In-place 
 
 
 After reboot the CVTE Home key from Global Launcher invoked TV_HOME. It can open the vendor TV interface even when Android HOME is set correctly. Use .\Release.ps1 Launch for deterministic production access or .\Rollback.ps1 Original for Global Launcher. The Defaults action was tested on this TV and returned Android to its pre-install chooser. It requires the helper source, JDK, Android 19 SDK and Build Tools described in INSTALLATION.md. It does not clear user data.
+
+## Luma Remote 1.1.1
+
+Open the sliders icon → Luma Remote → Disable server. This stops LAN control and future automatic startup without changing the launcher profile. There are no individual pairings. Rollback.ps1 RemoteHelp prints the same steps. Recover opens Global Launcher and stops LumaTV temporarily. Reopening an enabled launcher can start the service again.
+
+The verified signed recovery copy is .build/recovery/LumaTV-1.1.0.apk, SHA-256 74183765E69A48A6608CDB654FDBEBA65DD3798A04290971AC0201CA10435771. Restore checks its hash and refuses to install 206 over 207. For a data-preserving reversal use the archived 09F source, the existing signing identity and a version code higher than the installed code. Update release verification pins for that build and test debug first. To install the exact older APK, explicit uninstall and loss of production data and defaults are required. Never force downgrade or remove manufacturer packages. Disable LAN control before rollback and pair again in 1.1.0.

@@ -1,0 +1,3 @@
+# Power boundary
+
+Bootup is the user's reported AC mode. No changes or power transitions. Earlier standby coincided with unavailable ADB. If Android or networking stops, the LAN service cannot wake it. No proven display-only sleep, wake-on-LAN or safe standby command. No power button. No automatic screenshot or protected video access. Shell screencap of launcher UI does not establish unprivileged capture capability.

@@ -6,7 +6,7 @@ $key=Join-Path $keys production.p12
 $secret=Join-Path $keys password.dpapi
 $tools=Join-Path $Sdk 'build-tools\37.0.0'
 $out=Join-Path $PSScriptRoot 'launcher\build\outputs\apk\release'
-$apk=Join-Path $out 'LumaTV-1.0.2.apk'
+$apk=Join-Path $out 'LumaTV-1.1.1.apk'
 $pkg='com.lumatv.launcher'
 function Invoke-Checked([string]$program) {
     & $program @args
@@ -43,7 +43,7 @@ if ($Action -in 'Build','Sign') {
 }
 if ($Action -in 'Build','Sign','Install','Verify') {
     $info=Invoke-Checked "$tools\aapt.exe" dump badging $apk
-    if (!($info -match "^package: name='com\.lumatv\.launcher' versionCode='205' versionName='1\.0\.2'") -or
+    if (!($info -match "^package: name='com\.lumatv\.launcher' versionCode='207' versionName='1\.1\.1'") -or
         !($info -match "^sdkVersion:'14'") -or ($info -match '^application-debuggable')) { throw 'Unexpected release manifest' }
     $xml=(Invoke-Checked "$tools\aapt.exe" dump xmltree $apk AndroidManifest.xml) -join "`n"
     if ($xml -notmatch '(?s)E: application.*org\.cosinus\.launchertv\.Launcher.*android.intent.action.MAIN.*android.intent.category.HOME.*android.intent.category.DEFAULT') { throw 'Missing HOME' }
@@ -55,6 +55,8 @@ if ($Action -in 'Build','Sign','Install','Verify') {
 }
 switch ($Action) {
     Install {
+        if ((Invoke-Television shell getprop ro.product.model).Trim() -ne 'CVTE_MSD338_1G') { throw 'Wrong TV' }
+        if ((Get-FileHash (Join-Path $PSScriptRoot '.build\recovery\LumaTV-1.1.0.apk')).Hash -ne '74183765E69A48A6608CDB654FDBEBA65DD3798A04290971AC0201CA10435771') { throw 'Missing verified 1.1.0 recovery APK' }
         $result=Invoke-Television install -r $apk
         $result
         if (!($result -match 'Success')) { throw 'Installation failed' }

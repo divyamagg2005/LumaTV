@@ -1,0 +1,3 @@
+# 09D • input verification
+
+Physical debug fixture in Chrome test mode fixture. Original space-separated text failed because /system/bin/input uses unquoted $*. After space encoding, text, Backspace, tap, swipe and revocation all completed. The field matched “Luma 42 https://tv.test/a?b=1&x=2” after deleting a trailing z. Motion UP arrived at (101,202) and (437.51,457.94) versus requested swipe end (440,460). No Unicode, external editor, broadcast channel, third-party playback or pointer claim. OEM source selection remains through the existing picker. See REMOTE_INPUT_ENGINE and REMOTE_POWER_CAPABILITIES.

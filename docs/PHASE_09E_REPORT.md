@@ -1,0 +1,5 @@
+# 09E • startup and discovery
+
+Debug 206, Android 4.4.4. TV navigation opened the settings panel. Disable closed 8080. Enable and restart restored /health. tools/ReadQr.java decoded the actual screenshot screens/remote-tv.png to http://192.168.1.5:8080. ZXing core 3.3.3 is vendored under Apache 2.0 for offline QR encoding. SHA256 5820F81E943E4BCE0329306621E2D6255D2930B0A6CE934C5C23C0D6D3F20599. Release unsigned 2327902 bytes. 
+
+Approved reboot completed. Initial eight checks missed service availability. Later health succeeded while TvSettingActivity was foreground, with one debug RemoteService aged 1h14m49s against uptime 4644s, consistent with startup around 155s after boot. PSS 3795 KiB. No manual service start between reboot and measurement. Exact first availability and firmware boot routing unverified. No forced Wi-Fi interruption, process kill or AC changes. No mDNS claim.
