@@ -6,7 +6,7 @@ $key=Join-Path $keys production.p12
 $secret=Join-Path $keys password.dpapi
 $tools=Join-Path $Sdk 'build-tools\37.0.0'
 $out=Join-Path $PSScriptRoot 'launcher\build\outputs\apk\release'
-$apk=Join-Path $out 'LumaTV-1.0.1.apk'
+$apk=Join-Path $out 'LumaTV-1.0.2.apk'
 $pkg='com.lumatv.launcher'
 function Invoke-Checked([string]$program) {
     & $program @args
@@ -43,7 +43,7 @@ if ($Action -in 'Build','Sign') {
 }
 if ($Action -in 'Build','Sign','Install','Verify') {
     $info=Invoke-Checked "$tools\aapt.exe" dump badging $apk
-    if (!($info -match "^package: name='com\.lumatv\.launcher' versionCode='204' versionName='1\.0\.1'") -or
+    if (!($info -match "^package: name='com\.lumatv\.launcher' versionCode='205' versionName='1\.0\.2'") -or
         !($info -match "^sdkVersion:'14'") -or ($info -match '^application-debuggable')) { throw 'Unexpected release manifest' }
     $xml=(Invoke-Checked "$tools\aapt.exe" dump xmltree $apk AndroidManifest.xml) -join "`n"
     if ($xml -notmatch '(?s)E: application.*org\.cosinus\.launchertv\.Launcher.*android.intent.action.MAIN.*android.intent.category.HOME.*android.intent.category.DEFAULT') { throw 'Missing HOME' }

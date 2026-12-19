@@ -1,4 +1,4 @@
-# CVTE recovery for LumaTV 1.0.0
+# CVTE recovery for LumaTV 1.0.2
 
 Before installation, [Android offered Global Launcher and Simple TV Launcher](screens/phase07-before.png). No permanent winner was observed for the standard HOME intent. Global Launcher is com.cvte.tv.inspire.oversea/.InspireMainActivity. Leave that package enabled throughout.
 

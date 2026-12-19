@@ -20,8 +20,8 @@ switch ($Action) {
     Chooser { Invoke-RecoveryDevice shell am start -W -a android.intent.action.MAIN -c android.intent.category.HOME }
     Defaults { & "$PSScriptRoot\HomePreference.ps1" ClearLuma -Serial $Serial -Sdk $Sdk }
     Restore {
-        $apk=Join-Path $PSScriptRoot '.build\recovery\LumaTV-1.0.0.apk'
-        if ((Get-FileHash $apk).Hash -ne '426A566930C531F04B91B80D04B1876D1A3C644DABAA2F2C5C090C88A8B83BFF') { throw 'Recovery APK mismatch' }
+        $apk=Join-Path $PSScriptRoot '.build\recovery\LumaTV-1.0.2.apk'
+        if ((Get-FileHash $apk).Hash -ne 'B82B4CE980131D08478A67DFD8875D71F64BBA88C6CD7B03D907D3D8A262A837') { throw 'Recovery APK mismatch' }
         $result=Invoke-RecoveryDevice install -r $apk
         $result
         if (!($result -match 'Success')) { throw 'Reinstall refused. Check certificate and version code.' }

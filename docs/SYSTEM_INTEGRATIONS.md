@@ -29,3 +29,12 @@ At most one attempt per city per hour with a 24-hour labeled fallback. Only an a
 History is a separate SharedPreferences file with eight package names maximum, ordered by last accepted LumaTV launch request. It is not system task history. Reopening routes through normal protection and discovery checks. The image picker copies up to 32 MiB privately, validates before replacement and requires no continuing URI grant. A disabled photo remains available locally. Choosing Twilight or the system wallpaper changes the LumaTV presentation. The upstream explicit system wallpaper actions remain separate.
 
 Press Home to leave debug. LumaTV.ps1 Uninstall removes only com.lumatv.launcher.debug and its private data. Keep the manufacturer launcher enabled.
+
+
+## HDMI handoff fix in 1.0.2 (205)
+
+Use [Controls → TV sources](screens/hdmi-controls.png), highlight [HDMI 1](screens/hdmi-test.png) with the arrows and press OK. The original picker could tune HDMI while returning to the opaque Controls panel. CVTE InputSourceActivity.onClickSource checks the boolean isFromLauncher. When the verified TV_HOME viewer is available, the updated launcher supplies that flag so CVTE opens video after selection. Watch current input opens the verified viewer directly without changing ports.
+
+On 19 December 2026 the installed release opened the picker from Controls and selecting HDMI 1 resumed TvSettingActivity at 12:05:35. Source index 3 reported HDMI 1 connected with stable signal. Watch current input independently restored the same foreground activity and signal at 12:06:44. Production remained preferred HOME. APK v1/v2 verified, release lint 0 errors and 12 warnings. Recovery copy SHA-256 B82B4CE980131D08478A67DFD8875D71F64BBA88C6CD7B03D907D3D8A262A837.
+
+The interim 1.0.1 two-activity approach was superseded. A CVTE hotkey timeout crashed while reading an unfocused row at InputSourceActivity.java:302. The final test used explicit selection and OK. The OEM timeout code is unchanged. Avoid waiting for automatic selection, especially when no row is highlighted.

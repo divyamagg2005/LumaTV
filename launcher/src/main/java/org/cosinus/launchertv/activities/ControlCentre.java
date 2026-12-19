@@ -88,14 +88,12 @@ public final class ControlCentre extends Activity {
                 "com.cvte.tv.setting.TvSettingActivity");
         Intent picker=checked(new Intent("android.intent.action.INPUTSOURCE").setPackage("com.cvte.tv.hotkey"),
                 "com.cvte.tv.hotkey.InputSourceActivity");
-        if (picker!=null) button(right,"TV sources    ›",v->{
-            // CVTE's picker switches the tuner but closes onto the previous task.
-            // Put the OEM video surface below it so HDMI remains visible on dismissal.
-            try {
-                if (viewer!=null) startActivity(viewer);
-                startActivity(picker);
-            } catch (ActivityNotFoundException | SecurityException denied) { unavailable(); }
-        });
+        // CVTE InputSourceActivity.onClickSource opens TV_HOME after OK only
+        // when invoked by a launcher. Let the picker handle Back normally.
+        if (picker!=null) {
+            if (viewer!=null) picker.putExtra("isFromLauncher",true);
+            externalButton("TV sources",picker);
+        }
         external("Original TV launcher",new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
                 .setPackage("com.cvte.tv.inspire.oversea"),"com.cvte.tv.inspire.oversea.InspireMainActivity");
         quality=button(right,"",v->{
