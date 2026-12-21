@@ -12,3 +12,6 @@
 - Keep opt-in LAN-only HTTP and WebSocket operation, exact origin and host checks, bounded connections and explicit adapter allowlists. Since 1.1.1 all local clients have control without login when enabled. Never forward ports. Keep external inputs typed, never silently retry. Use native dispatch only on resumed, focused app windows. Never log text payloads.
 - No remote shell API, arbitrary intents, ADB configuration changes, boot mode changes or unverified power controls. Maintain the native launcher path when remote is off.
 - Use the remoteFixture Gradle property only for controlled debug testing. Never distribute the fixture. Test the ordinary debug APK before shipping. See docs/REMOTE_SETUP.md and docs/REMOTE_ARCHITECTURE.md.
+
+## Backward compatibility
+- Inventory existing launcher, remote, protocol and preference behavior before every update. Extend it additively. Preserve working controls and fast paths, startup, HOME and recovery. Test old and new workflows on debug before release. Block deployment on regressions and document unsupported additions.

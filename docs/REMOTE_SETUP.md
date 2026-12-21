@@ -1,4 +1,6 @@
-# Luma Remote 1.1.1
+# Luma Remote 1.2.0
+
+Tap 123 to switch to digits, then D-pad to restore arrows. TV Menu opens video before requesting the original Picture and Sound menu. Allow about seven seconds. Use the existing three-line Menu for apps. A held vertical volume button repeats until released. The firmware may ignore numeric events. See [menu limitations](MANUFACTURER_MENU_INTEGRATION.md).
 
 On the TV home screen, open the sliders icon and choose Luma Remote. Enable the server only on a trusted LAN. The service remembers whether it is enabled. After upgrading an enabled 1.1.0 installation, **every device on your subnet can control the television immediately**. There is no login, identity check or per-device revocation. Disable server stops access and automatic startup. No router, ADB or certificate changes are required. Do not forward this port.
 

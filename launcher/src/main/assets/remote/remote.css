@@ -89,7 +89,7 @@ aside{display:none}
  nav button{width:100%;min-height:49px;padding:4px 0}
  nav svg{height:19px}
  #shell{display:block}aside{display:none}
- #remote{display:grid;grid-template-columns:1fr 1fr;max-width:660px;gap:8px}
+ #workspace #remote{display:grid;grid-template-columns:1fr 1fr;max-width:660px;gap:8px}
  #workspace{max-width:660px}
  .pad{grid-row:1/4;min-width:180px;width:min(100%,74vh);margin:auto}
  .trio,.sound{gap:5px}
@@ -103,3 +103,39 @@ aside{display:none}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media(prefers-reduced-transparency:reduce),(prefers-contrast:more){.sky{display:none}.sheet,nav,aside,button,.rocker{background:var(--bg);border-color:var(--sub)}}
+/* Extended controls keep the same destinations and palette. */
+#remote .title{gap:6px}
+#remote h1{font-size:clamp(1.1rem,5.5vw,1.55rem);margin-right:auto}
+#remote .pill{padding:8px 12px;white-space:nowrap}
+#numbers{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:min(100%,330px);margin:auto}
+#numbers button{border-radius:23px;font-size:1.35rem;min-height:clamp(46px,8vh,74px);font-variant-numeric:tabular-nums}
+#sequence:empty{display:none}
+@media(max-height:710px) and (orientation:portrait){
+ body{padding-top:calc(4px + env(safe-area-inset-top))}
+ header{margin-bottom:3px;min-height:34px}
+ #workspace #remote{gap:7px}
+ #numbers{gap:4px}
+ #numbers button{min-height:44px;padding:4px}
+ .pad{margin:auto;min-width:185px;width:min(90%,34vh)}
+ #remote .trio button{min-height:44px}
+ nav button{padding:5px 1px}
+}
+#sequence{text-align:center;color:var(--sub)}
+.sound .rocker{flex-direction:column;max-width:110px;border-radius:30px}
+.rocker button{width:100%;min-height:46px;touch-action:none}
+.rocker span{font-size:.95rem}
+.sound>button{flex:1;min-width:56px}
+#keypad{letter-spacing:.06em;font-weight:700;font-size:1.1rem}
+#keypad[aria-expanded=true]{color:var(--ice);border-color:currentColor}
+@media(max-width:365px),(orientation:landscape) and (max-height:580px){
+ #remote .pill{font-size:.86rem;padding:7px 9px}
+ #remote .pill svg{display:none}
+ #remote h1{font-size:1rem}
+}
+@media(orientation:landscape) and (max-height:580px){
+ #numbers{grid-row:1/4;grid-column:1;gap:5px}
+ #numbers button{min-height:44px;padding:6px}
+ #remote .title{flex-wrap:wrap}
+ #remote .title h1{display:none}
+ #remote .pill{flex:1}
+}

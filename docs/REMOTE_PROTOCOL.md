@@ -22,3 +22,10 @@ Use fresh 1â€“48 character ASCII alphanumeric, hyphen or underscore IDs. Duplica
 | device.status | empty object |
 
 Ten messages per second per socket. Disconnect above twenty. Four clients maximum. Browser status heartbeat every eight seconds, server read timeout 45 seconds. Initial retry 750 ms, multiplier 1.8, cap ten seconds. Browser discards held state on disconnect. HTTP header bound 8192 bytes. Masked final UTF-8 text frames up to 2048 bytes and control frames. No arbitrary shell operations or client-supplied component names.
+## Additions in 1.2.0
+
+Protocol version remains 1. Check capabilities before showing actions.
+
+- input.digits accepts exactly one digits string of 1–16 ASCII digits. Leading zeros and repetitions matter. Each digit becomes a separate numeric key down/up via a fixed KitKat invocation. Raw keycodes and extra properties fail. Debug completion adds numeric=true.
+- television.menu accepts only action=open. The CVTE adapter opens video then sends Menu. The original input.key MENU is unchanged. An ok result reports adapter completion. No proof of digit consumption or visual menu state is implied.
+- One browser serializes TV Menu, digit batches, keypad OK and Backspace. It gathers 85 ms of taps and sends subsequent buffered digits after completion. Up to 32 waiting actions, 16 digits per invocation, 10 s waiting limit. Overflow and expiry display feedback. Newer activity on another device can still affect focus. Closing the connection clears pending browser input. Commands already dispatched to the OS cannot be recalled. Never resend an ambiguous result.

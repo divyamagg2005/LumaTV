@@ -1,4 +1,4 @@
-// 1.1.1 debug. Start on the LumaTV debug dock, with server on port 8081.
+// 1.2.0 debug. Start on the LumaTV debug dock, with server on port 8081.
 const {client,command,wait,chromium}=require('./remote-bench.cjs');
 const fs=require('fs'),{execFileSync}=require('child_process');
 const url=new URL(process.env.TVURL);
@@ -33,6 +33,12 @@ function sample(i){
  await run('input.key',{},'[data-key='+key+']');await wait(130)
  }
  await wait(900);
+ await p.tap('#keypad');
+ if(i%5===1){
+  await run('audio.volume',{},'.rocker [data-audio=down]');
+  await wait(500);await run('audio.volume',{},'.rocker [data-audio=up]');
+ }
+ await p.tap('#keypad');
  await run('input.click',{x:1067,y:458});await wait(1900);
  if(!focus()?.includes('ApplicationList'))throw Error('library');
  await run('input.key',{key:'BACK'});await wait(1600);
@@ -44,6 +50,28 @@ function sample(i){
  await wait(1600);
  for(const key of ['RIGHT','LEFT','BACK'])await run('input.key',{key});
  }finally{await wait(1500);adb('connect',serial);await wait(2200)}
+ }
+ if(i%5===2){
+  // Only send numbers to the tested browser address field. Never submit the URL.
+  shell('am','start','-W','-a','android.intent.action.VIEW','-d','http://'+url.hostname+':8080/health','-n','com.android.browser/.BrowserActivity');
+  await wait(2200);
+  if(!focus()?.includes('com.android.browser/'))throw Error('browser');
+  shell('input','tap','529','75');await wait(1000);
+  const field=()=>shell('uiautomator','dump','/dev/tty').match(/<node [^>]*resource-id="com.android.browser:id\/url"[^>]*>/)?.[0]||'';
+  if(!field().includes('focused="true"'))throw Error('URL not focused');
+  adb('disconnect',serial);
+  try{
+   await wait(1700);await p.tap('#keypad');
+   for(const digit of '112200')await p.tap('[data-digit="'+digit+'"]');
+   await p.waitForFunction(()=>!flight&&!sequence.length,null,{timeout:20000});
+   const ev=await p.evaluate(()=>events.filter(e=>e.type==='input.digits'));
+   if(!ev.length||ev.some(e=>e.status!=='ok'))throw Error('digits');
+   for(const {type,ack,total,adapter,queue,status} of ev)report({i,type,ack,total,adapter,queue,status});
+  }finally{await wait(1200);adb('connect',serial);await wait(2100)}
+  if(!field().includes('112200"'))throw Error('digit order');
+  report({i,ordered:true});
+  shell('input','keyevent','4');await wait(1100);
+  shell('am','start','-W','-n',pkg+'/org.cosinus.launchertv.Launcher');await wait(1600)
  }
  if(!focus()?.includes(pkg+'/org.cosinus.launchertv.Launcher'))throw Error('return');
  while(Date.now()-start<(i+1)*60000){

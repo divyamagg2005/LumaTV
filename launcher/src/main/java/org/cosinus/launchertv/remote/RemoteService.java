@@ -213,7 +213,7 @@ public final class RemoteService extends Service {
                 if("device.status".equals(type)){
                     w.text(ack(id,"ok").put("device",controls.status()).toString());continue;
                 }
-                Controllers.Action action=controls.action(type,payload);
+                Controllers.Action action=controls.action(type,payload,()->!stopped && !w.socket.isClosed() && clients.containsKey(w.socket));
                 if(action==null){w.text(ack(id,"unsupported").toString());continue;}
                 enqueue(w,id,action,now,type);
             }catch(JSONException | IllegalArgumentException invalid){w.text(ack(id,"invalid").toString());}
@@ -235,6 +235,8 @@ public final class RemoteService extends Service {
                 if(!ok)failed++;
                 JSONObject reply=ack(id,stale?"expired":ok?"ok":"unavailable");
                 Timing.add(reply,parsed-now,started-parsed,SystemClock.elapsedRealtime()-started);
+                if(org.cosinus.launchertv.BuildConfig.DEBUG && "input.digits".equals(type))
+                    reply.put("numeric",true);
                 w.text(reply.toString());
             }catch(Exception disconnected){close(w.socket);}
         };

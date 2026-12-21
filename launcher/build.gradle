@@ -60,8 +60,8 @@ android {
         applicationId "com.lumatv.launcher"
         minSdkVersion 14
         targetSdkVersion 37
-        versionCode 207
-        versionName "1.1.1"
+        versionCode 208
+        versionName "1.2.0"
     }
 
     if (project.hasProperty('remoteFixture')) {

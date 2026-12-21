@@ -19,6 +19,7 @@ const paths={
  play:'M5 3v18l15-9z'
 };
 function tab(mode){
+ stopHold();
  all('#workspace section').forEach(s=>s.hidden=s.id!==mode);
  all('nav button').forEach(b=>b.dataset.mode===mode?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
  if(mode==='apps')loadApps();
@@ -39,6 +40,8 @@ function note(t){const n=$('#notice');n.textContent=t;n.hidden=false;clearTimeou
 function state(ok,title){online=ok;document.body.classList.toggle('online',ok);$('#connection').textContent=title}
 function update(d){
  const caps=d.capabilities;
+ toggle.disabled=!caps.includes('input.digits');
+ tvMenu.hidden=!caps.includes('television.menu');
  $('#device').textContent=d.model+' · Android '+d.android;
  all('.level').forEach(x=>x.textContent=d.muted?'Muted':d.volume);
  all('[data-audio]').forEach(b=>{b.disabled=!caps.includes('audio.volume');if(b.dataset.audio==='mute')b.setAttribute('aria-pressed',String(d.muted))});
@@ -51,7 +54,7 @@ function update(d){
 let lastReply=0;
 function connect(){
  clearTimeout(retry);clearInterval(heartbeat);
- pending.clear();stopHold();
+ cancelSequence();pending.clear();stopHold();
  if(socket)socket.close();
  state(false,'Connecting');
  const ws=socket=new WebSocket((location.protocol==='https:'?'wss:':'ws:')+'//'+location.host+'/ws');
@@ -67,27 +70,36 @@ function connect(){
   if(m.device)update(m.device);
   if(m.status==='accepted')return;
   const cmd=pending.get(m.id);pending.delete(m.id);
+  if(flight===m.id){
+   flight=null;$('#sequence').textContent='';
+   if(m.status==='ok')pump();else cancelSequence()
+  }
   if(m.status!=='ok')note(m.status==='unavailable'?'TV input unavailable. Disconnect desktop ADB and retry.':'Command '+m.status);
   else if(cmd==='audio.volume')send('device.status',{});
  };
  ws.onclose=()=>{
   clearTimeout(timer);if(socket!==ws)return;
-  clearInterval(heartbeat);pending.clear();stopHold();state(false,'Reconnecting');
+  clearInterval(heartbeat);cancelSequence();pending.clear();stopHold();state(false,'Reconnecting');
   retry=setTimeout(connect,backoff);backoff=Math.min(10000,backoff*1.8);
  };
 }
-function send(type,payload){
+function send(type,payload,serial=false){
+ if(!serial&&(flight||sequence.length)&&!['audio.volume','device.status'].includes(type)){
+  if(type==='input.key'&&['OK','ENTER','BACKSPACE'].includes(payload.key))ordered(type,payload);
+  else note('Wait for the current command to finish');
+  return false
+ }
  if(type==='input.key' && [...pending.values()].includes(type) && ['UP','DOWN','LEFT','RIGHT'].includes(payload.key))return false;
  if(!online||!socket||socket.readyState!==1){note('Waiting for TV');return false}
  if(pending.size>=3 || socket.bufferedAmount>4096){note('TV busy');return false}
  const id=Date.now().toString(36)+'-'+(++seq)+'-'+Math.random().toString(36).slice(2,8);
  pending.set(id,type);
- socket.send(JSON.stringify({version:1,id,type,payload}));return true
+ socket.send(JSON.stringify({version:1,id,type,payload}));return id
 }
 $('#buzzRow').hidden=typeof navigator.vibrate!=='function';$('#buzz').checked=read('vibrate')==='on';
 $('#buzz').onchange=e=>save('vibrate',e.target.checked?'on':null);
 function pulse(){if($('#buzz').checked && navigator.vibrate)navigator.vibrate(12)}
-const key=k=>send('input.key',{key:k});
+const key=k=>!numeric.hidden && ['OK','BACKSPACE','ENTER'].includes(k)?ordered('input.key',{key:k}):send('input.key',{key:k});
 let hold,held;
 function stopHold(){clearTimeout(hold);if(held)held.classList.remove('pressed');held=null}
 all('button[data-key],button[data-audio],button[data-target]').forEach(b=>{
@@ -109,7 +121,7 @@ function resume(){
  else send('device.status',{});
 }
 function pause(){
- stopHold();clearTimeout(retry);clearInterval(heartbeat);pending.clear();
+ stopHold();clearTimeout(retry);clearInterval(heartbeat);cancelSequence();pending.clear();
  if(socket){const old=socket;socket=null;old.close()}
  state(false,'Reconnecting');
 }
@@ -121,6 +133,7 @@ window.addEventListener('offline',pause);
 window.addEventListener('keydown',e=>{
  if(!online||e.ctrlKey||e.metaKey||e.altKey||e.target.closest('input,textarea'))return;
  if(e.target.closest('button') && (e.key==='Enter'||e.key===' ') && e.repeat){e.preventDefault();return}
+ if(!numeric.hidden&&!$('#remote').hidden&&/^[0-9]$/.test(e.key)){e.preventDefault();if(!e.repeat)digit(e.key);return}
  const k={ArrowUp:'UP',ArrowDown:'DOWN',ArrowLeft:'LEFT',ArrowRight:'RIGHT',Escape:'BACK',Enter:'OK',Home:'HOME',ContextMenu:'MENU',Backspace:'BACKSPACE'}[e.key];
  if(!k || (e.key==='Enter'&&e.target.closest('button')))return;
  e.preventDefault();if(e.repeat&&(!e.key.startsWith('Arrow')||pending.size))return;key(k)
@@ -195,4 +208,47 @@ async function loadApps(){
  }
  }catch{note('Could not load apps. Reopen Apps to retry.')}finally{if(loading===session)loading=false}
 }
+
+// Serial admission for numbers and the commands that delimit them.
+// Never replay a command after a socket change or ambiguous result.
+const numeric=$('#numbers'),toggle=$('#keypad'),tvMenu=$('#tvMenu');
+let sequence=[],flight=null,delay;
+function cancelSequence(){
+ clearTimeout(delay);flight=null;sequence=[];
+ $('#sequence').textContent='';
+}
+function pump(){
+ clearTimeout(delay);
+ if(flight||!sequence.length)return;
+ if(!online||Date.now()-sequence[0].at>10000){cancelSequence();note('Input expired');return}
+ if(pending.size){delay=setTimeout(pump,50);return}
+ const next=sequence.shift();
+ if(next.type==='input.digits'){
+  while(sequence.length && sequence[0].type===next.type && next.payload.digits.length<16)
+   next.payload.digits+=sequence.shift().payload.digits
+ }
+ flight=send(next.type,next.payload,true);
+ if(!flight){cancelSequence();return}
+ $('#sequence').textContent=next.type==='input.digits'?'Sending numbers…':next.type==='television.menu'?'Opening TV Menu…':'Sending…';
+ if(next.type==='television.menu')note('Opening TV Menu… allow a few seconds')
+}
+function ordered(type,payload){
+ if(!online){note('Waiting for TV');return}
+ if(sequence.length>=32){note('Number queue full');return}
+ sequence.push({type,payload,at:Date.now()});
+ if(!flight&&sequence.length===1)delay=setTimeout(pump,type==='input.digits'?85:0)
+}
+function digit(n){pulse();ordered('input.digits',{digits:n})}
+for(const b of all('[data-digit]'))b.onclick=()=>digit(b.dataset.digit);
+tvMenu.onclick=()=>{
+ if([...pending.values()].includes('television.menu')||sequence.some(c=>c.type==='television.menu'))return;
+ pulse();ordered('television.menu',{action:'open'})
+};
+toggle.onclick=()=>{
+ stopHold();numeric.hidden=!numeric.hidden;$('.pad').hidden=!numeric.hidden;
+ toggle.setAttribute('aria-expanded',String(!numeric.hidden));
+ toggle.textContent=numeric.hidden?'123':'D-pad';
+ toggle.setAttribute('aria-label',numeric.hidden?'Numeric keypad':'Directional pad');
+};
+
 tab('remote');connect();

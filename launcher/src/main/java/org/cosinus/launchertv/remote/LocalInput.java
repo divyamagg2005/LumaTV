@@ -17,6 +17,18 @@ final class LocalInput {
         return execute("input keyevent "+key.code);
     }
 
+    // One KitKat invocation, distinct down/up pairs in original order.
+    static boolean digits(String digits)throws IOException {
+        if(digits==null || digits.length()<1 || digits.length()>16)return false;
+        StringBuilder keys=new StringBuilder("input keyevent");
+        for(int i=0;i<digits.length();i++){
+            int n=digits.charAt(i)-'0';
+            if(n<0||n>9)return false;
+            keys.append(' ').append(android.view.KeyEvent.KEYCODE_0+n);
+        }
+        return execute(keys.toString());
+    }
+
     static boolean type(String text) throws IOException {
         String alphabet="abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 .:/_?@&=+#-";
         StringBuilder encoded=new StringBuilder();

@@ -20,15 +20,15 @@ switch ($Action) {
     Chooser { Invoke-RecoveryDevice shell am start -W -a android.intent.action.MAIN -c android.intent.category.HOME }
     Defaults { & "$PSScriptRoot\HomePreference.ps1" ClearLuma -Serial $Serial -Sdk $Sdk }
     RemoteHelp {
-        Write-Output 'Open the sliders on HOME, select Luma Remote, then Disable server. Access is LAN-wide in 1.1.1. Recover force-stops production temporarily.'
+        Write-Output 'Open the sliders on HOME, select Luma Remote, then Disable server. Access is LAN-wide from 1.1.1. Recover force-stops production temporarily.'
     }
     Restore {
         $v=Invoke-RecoveryDevice shell dumpsys package $pkg
-        if (($v -join ' ') -match 'versionCode=(\d+)' -and [long]$Matches[1] -gt 206) {
+        if (($v -join ' ') -match 'versionCode=(\d+)' -and [long]$Matches[1] -gt 207) {
             throw 'Android blocks downgrade. Disable remote or use a same-signer higher-code recovery build. Uninstall requires separate consent and loses data.'
         }
-        $apk=Join-Path $PSScriptRoot '.build\recovery\LumaTV-1.1.0.apk'
-        if ((Get-FileHash $apk).Hash -ne '74183765E69A48A6608CDB654FDBEBA65DD3798A04290971AC0201CA10435771') { throw 'Recovery APK mismatch' }
+        $apk=Join-Path $PSScriptRoot '.build\recovery\LumaTV-1.1.1.apk'
+        if ((Get-FileHash $apk).Hash -ne '018F3D2113B442F613D499234E7A807CBB6E3D35AE4D32FB094B0EA754E3137C') { throw 'Recovery APK mismatch' }
         $result=Invoke-RecoveryDevice install -r $apk
         $result
         if (!($result -match 'Success')) { throw 'Reinstall refused. Check certificate and version code.' }

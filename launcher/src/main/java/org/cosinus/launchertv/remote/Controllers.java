@@ -33,10 +33,11 @@ final class Controllers {
             s.put("volume",volume).put("max",audio.getStreamMaxVolume(MUSIC)).put("muted",volume==0);
         }
         JSONArray caps=new JSONArray();
-        if(Build.VERSION.SDK_INT==19) caps.put("input.key").put("input.text").put("input.click").put("input.pointer");
+        if(Build.VERSION.SDK_INT==19) caps.put("input.digits").put("input.key").put("input.text").put("input.click").put("input.pointer");
         if(audio!=null && audio.getStreamMaxVolume(MUSIC)>0) caps.put("audio.volume");
         for(String name:new String[]{"picker","watch","original","settings","wifi"})
             if(shortcut(name)!=null) caps.put(name);
+        if(tvMenuAvailable())caps.put("television.menu");
         return s.put("capabilities",caps.put("application.launch"));
     }
 
@@ -122,8 +123,22 @@ final class Controllers {
         return true;
     }
 
+    private boolean tvMenuAvailable(){
+        return Build.VERSION.SDK_INT==19 && "CVTE_MSD338_1G".equals(Build.MODEL) && shortcut("watch")!=null;
+    }
+
     interface Action {boolean run() throws Exception;}
-    Action action(String type,JSONObject p) throws JSONException {
+    interface Connection {boolean active();}
+    private boolean openMenu(Connection connection)throws Exception{
+        if(!launch(shortcut("watch")))return false;
+        // CVTE drops Menu during the transition into video. Never replay it.
+        for(int i=0;i<50;i++){
+            Thread.sleep(100);
+            if(!connection.active())return false;
+        }
+        return LocalInput.key(LocalInput.Key.MENU);
+    }
+    Action action(String type,JSONObject p,Connection connection) throws JSONException {
         if(Build.VERSION.SDK_INT==19 && ("input.click".equals(type)||"input.pointer".equals(type))){
             int[] points=new int[type.equals("input.click")?2:4];
             if(p.length()!=points.length)return null;
@@ -140,6 +155,13 @@ final class Controllers {
         }
         if(p.length()!=1 || !(p.opt(p.keys().next().toString()) instanceof String))return null;
         switch(type){
+            case "input.digits":
+                String digits=p.getString("digits");
+                if(Build.VERSION.SDK_INT!=19 || !digits.matches("[0-9]{1,16}"))return null;
+                return ()->LocalInput.digits(digits);
+            case "television.menu":
+                if(!"open".equals(p.opt("action")) || !tvMenuAvailable())return null;
+                return ()->openMenu(connection);
             case "input.text":
                 String text=p.getString("text");
                 if(Build.VERSION.SDK_INT!=19||!text.matches("[A-Za-z0-9 .:/_?@&=+#-]{1,60}"))return null;
